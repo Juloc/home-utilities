@@ -17,5 +17,7 @@
     <Compile Include="..\TestDbGuard.cs" Link="TestDbGuard.cs" />
     <!-- the rows of the page budget test: made-up data, 10 000 of them -->
     <None Include="budget-seed.sql" CopyToOutputDirectory="PreserveNewest" />
+    <!-- the results of the JavaScript of the cards (ha-zaehler test/golden.json): the logic is compared with them -->
+    <None Include="Golden\golden.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
