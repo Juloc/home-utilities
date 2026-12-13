@@ -21,7 +21,7 @@ public static class HomeUtilitiesHost
     /// <summary>The app's definition. The roles and their permissions are the one table of SEC-03; the role "admin" holds every permission and names none.</summary>
     public static BaseAppOptions Options => new(AppIdValue, "Home Utilities", typeof(HomeUtilitiesHost).Assembly)
     {
-        // the app has no tables yet (the migrations come with the data step)
+        Migrations = [Migrations],
         Description = new Localized("Water, heat and electricity at home: meter readings, use and costs.", "Wasser, Wärme und Strom im Zuhause: Zählerstände, Verbrauch und Kosten."),
         Icon = "activity",
         // the menu: the year page, and the settings at the foot (and in the person menu)
