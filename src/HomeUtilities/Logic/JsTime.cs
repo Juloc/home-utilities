@@ -15,7 +15,7 @@ public static partial class JsTime
 
     private static readonly TimeZoneInfo Berlin = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
 
-    [GeneratedRegex(@"^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,9}))?)?)?(Z|[+-]\d{2}:?\d{2})?$")]
+    [GeneratedRegex(@"^([0-9]{4})-([0-9]{2})-([0-9]{2})(?:[T ]([0-9]{2}):([0-9]{2})(?::([0-9]{2})(?:[.,]([0-9]{1,9}))?)?)?(Z|[+-][0-9]{2}:?[0-9]{2})?\z")]
     private static partial Regex Iso8601();
 
     /// <summary><c>Date.parse</c>: false where JavaScript gives NaN.</summary>
@@ -26,7 +26,7 @@ public static partial class JsTime
         var m = Iso8601().Match(text.Trim());
         if (!m.Success) return false;
         int year = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), month = int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture), day = int.Parse(m.Groups[3].Value, CultureInfo.InvariantCulture);
-        if (month is < 1 or > 12 || day < 1 || day > DateTime.DaysInMonth(year, month)) return false;
+        if (year < 1 || month is < 1 or > 12 || day < 1 || day > DateTime.DaysInMonth(year, month)) return false;
         var timeGiven = m.Groups[4].Success;
         int hour = timeGiven ? int.Parse(m.Groups[4].Value, CultureInfo.InvariantCulture) : 0, minute = timeGiven ? int.Parse(m.Groups[5].Value, CultureInfo.InvariantCulture) : 0;
         int second = m.Groups[6].Success ? int.Parse(m.Groups[6].Value, CultureInfo.InvariantCulture) : 0;

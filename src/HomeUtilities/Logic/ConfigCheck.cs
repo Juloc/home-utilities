@@ -6,10 +6,10 @@ namespace HomeUtilities.Logic;
 /// <summary>Ports <c>validate</c> of <c>www/calc.js</c>: what is wrong with a config before it is written. An empty list means fine. The messages are those of the JavaScript.</summary>
 public static partial class ConfigCheck
 {
-    [GeneratedRegex(@"^\d{4}-\d{2}-\d{2}")]
+    [GeneratedRegex(@"^[0-9]{4}-[0-9]{2}-[0-9]{2}")]
     private static partial Regex DatePrefix();
 
-    [GeneratedRegex(@"^20\d\d$")]
+    [GeneratedRegex(@"^20[0-9]{2}\z")]
     private static partial Regex YearKey();
 
     private static bool IsDate(JsonNode? v) => J.Str(v) is { } s && DatePrefix().IsMatch(s) && JsTime.TryParse(s, out _);

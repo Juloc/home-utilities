@@ -6,7 +6,7 @@ namespace HomeUtilities.Logic;
 /// <summary>Ports <c>exifDate</c> of <c>www/calc.js</c> (ha-zaehler): when a JPEG was taken, read from its Exif data. Pure, no I/O.</summary>
 public static partial class Exif
 {
-    [GeneratedRegex(@"^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)")]
+    [GeneratedRegex(@"^([0-9]{4}):([0-9]{2}):([0-9]{2}) ([0-9]{2}):([0-9]{2})")]
     private static partial Regex Stamp();
 
     /// <summary>The local date and time the photo says, <c>YYYY-MM-DDTHH:mm</c> (no zone), or null when it says none, the year is 2000 or before, or the bytes are not a JPEG with Exif.</summary>
