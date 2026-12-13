@@ -10,7 +10,7 @@ public class ExportFixtureTests
     [Fact]
     public void The_made_up_file_is_made_from_the_golden_data()
     {
-        var file = ExportFixture.File();
+        var file = ExportFixture.Read();
         Assert.Equal(GoldenFile.Readings.Keys.Order(), file.Readings.Keys.Order());
         foreach (var (meter, readings) in GoldenFile.Readings)
         {

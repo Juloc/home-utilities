@@ -10,5 +10,5 @@ internal static class ExportFixture
 {
     public static byte[] Bytes() => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "export.made-up.json"));
 
-    public static ImportFile File() => ImportFile.Parse(Bytes()).Value;
+    public static ImportFile Read() => ImportFile.Parse(Bytes()).Value;
 }

@@ -37,6 +37,7 @@ public sealed class PairConverter : JsonConverter<Pair>
 /// <summary>A reading of the file. <see cref="T"/> is the instant as the cards write it (the same rules as <c>Date.parse</c>); after <see cref="ImportFile.Parse"/> it is the ISO instant in UTC.</summary>
 public sealed record ImportReading(string T, decimal V, bool Neu = false, string? Serial = null)
 {
+    [JsonIgnore]
     public long Ms => JsTime.Parse(T);
 }
 

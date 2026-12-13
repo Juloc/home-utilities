@@ -27,6 +27,7 @@ public static class HomeUtilitiesHost
         Places =
         [
             new("/", "nav.year", "activity", "readings.read"),
+            new("/import", "import.nav", "upload", BasePermissions.Settings, Foot: true),
             new("/settings", "settings.title", "sliders", Permissions.Session, Foot: true),
         ],
         Roles =
