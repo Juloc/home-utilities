@@ -28,6 +28,7 @@ public static class HomeUtilitiesHost
         [
             new("/", "nav.year", "activity", "readings.read"),
             new("/settings", "settings.title", "sliders", Permissions.Session, Foot: true),
+            new("/einstellungen/preise", "prices.title", Ic.Coin, BasePermissions.Settings, MenuOnly: true, SettingsGroup: "settings.group.system", SubKey: "prices.sub"),
         ],
         Roles =
         [
