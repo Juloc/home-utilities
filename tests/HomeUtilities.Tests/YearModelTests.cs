@@ -11,10 +11,10 @@ public class YearModelTests
 {
     public static TheoryData<int> Years => new([2025, 2026]);
 
-    private static async Task<YearView> Build(int year)
+    private static async Task<YearView> Build(int year, long? now = null)
     {
         var data = await YearModel.LoadAsync(FakeHomeStore.Golden(), default);
-        return YearModel.Build(data!, year, Now);
+        return YearModel.Build(data!, year, now ?? Now);
     }
 
     [Theory, MemberData(nameof(Years))]
@@ -53,7 +53,8 @@ public class YearModelTests
     [InlineData(2027)]
     public async Task The_payments_are_the_golden_payments(int year)
     {
-        var view = await Build(year);
+        // the golden file made the payments of each year at that year's own "today"
+        var view = await Build(year, Root["years"]![year.ToString()]!["paymentsToday"]!.GetValue<long>());
         Same(Root["years"]![year.ToString()]!["payments"], view.Payments, MoneyTol, "payments " + year);
     }
 
