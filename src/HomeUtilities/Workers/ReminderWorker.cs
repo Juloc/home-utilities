@@ -12,18 +12,22 @@ public sealed class ReminderWorker(ReminderSender sender, TimeProvider clock, IL
     public Task<int> RunOnceAsync(DateTimeOffset now, CancellationToken ct) =>
         ReminderRule.Due(now) ? sender.SendMonthAsync(now, ct) : Task.FromResult(0);
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
+        LoopAsync(ct => RunOnceAsync(clock.GetUtcNow(), ct), TimeSpan.FromMinutes(15), stoppingToken);
+
+    /// <summary>The loop: <paramref name="round"/> every <paramref name="every"/> until the server stops. A round that fails, even with an OperationCanceledException that is not the stopping token's, is logged and the loop goes on (the test runs it with a round of its own).</summary>
+    public async Task LoopAsync(Func<CancellationToken, Task> round, TimeSpan every, CancellationToken stoppingToken)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(15), clock);
+        using var timer = new PeriodicTimer(every, clock);
         try
         {
             do
             {
-                try { await RunOnceAsync(clock.GetUtcNow(), stoppingToken); }
-                catch (Exception e) when (e is not OperationCanceledException) { log.LogWarning(e, "The monthly reminder failed; it is tried again in 15 minutes."); }
+                try { await round(stoppingToken); }
+                catch (Exception e) when (!stoppingToken.IsCancellationRequested) { log.LogWarning(e, "The monthly reminder failed; it is tried again in 15 minutes."); }
             }
             while (await timer.WaitForNextTickAsync(stoppingToken));
         }
-        catch (OperationCanceledException) { /* the server stops */ }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { /* the server stops */ }
     }
 }
