@@ -28,6 +28,7 @@ public static class HomeUtilitiesHost
         Places =
         [
             new("/", "nav.year", "activity", "readings.read"),
+            new("/import", "import.nav", "upload", BasePermissions.Settings, Foot: true),
             new("/settings", "settings.title", "sliders", Permissions.Session, Foot: true),
         ],
         Roles =
@@ -59,6 +60,8 @@ public static class HomeUtilitiesHost
         if (args.Contains(DeskDemoFlag))
             definition = definition with { Desk = new Base.Web.Desk.DeskOptions { Apps = _ => [new("todo", "Todo", "/icon.svg", "/", Symbol: "check"), new("calendar", "Calendar", "/icon.svg", "https://calendar.example.com/", "dates", Symbol: "calendar"), new("notes", "Notes", "/icon.svg", "https://notes.example.com/", Symbol: "school")] } };
         builder.AddBase(definition);
+        // the household's data (readings, settings, sensor hours) behind the contract the pages use
+        builder.Services.AddSingleton<Service.IHomeStore, Data.HomeStore>();
         var app = builder.Build();
         app.UseBase();
         app.MapBase();
