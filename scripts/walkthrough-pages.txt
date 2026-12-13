@@ -42,3 +42,9 @@
 # what an AI may do without asking and what it did (1.3, TOOL-03): the list of the write tools with their states, the choice of one tool (one with an undo), and the calls with an Undo button
 /settings/ai-tools
 /settings/ai-activity
+# the year page (home-utilities): the last year, the plan year, a month chart of one meter, and the question before the newest reading of a meter is deleted
+/?year=2025
+/?year=2027
+/?pick=strom
+/ablesen/strom/delete
+/ablesen/bad_kalt/delete
