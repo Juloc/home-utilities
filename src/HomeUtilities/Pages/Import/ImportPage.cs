@@ -190,7 +190,7 @@ public sealed class ImportPage(StoreImport store, ReadImport read, ApplyImport a
     public override void Define(PageBody page)
     {
         page.Title("import.title").Sub("import.sub").Back("/settings").Layout("stack");
-        page.Add(Notices());
+        if (_problem is not null || _gone) page.Add(Notices());
         if (_preview is null) { page.Add(Upload()); return; }
         page.Add(Summary(_preview));
         page.Add(Readings(_preview));

@@ -41,7 +41,7 @@ public sealed class ApplyImport : Service<Guid, ImportDone>
             await c.Tx.ExecAsync("update reading r set value = u.value, new_meter = u.new_meter, serial = u.serial from unnest($1::uuid[], $2::numeric[], $3::boolean[], $4::text[]) as u(id, value, new_meter, serial) where r.id = u.id", c.Ct,
                 plan.Changes.Select(x => x.Id).ToArray(), plan.Changes.Select(x => x.Value).ToArray(), plan.Changes.Select(x => x.New).ToArray(), plan.Changes.Select(x => x.Serial).ToArray());
         if (plan.Inserts.Count > 0)
-            await c.Tx.ExecAsync("insert into reading (id, meter_id, taken_at, value, new_meter, serial, source, created_by) select u.id, u.meter, u.at, u.value, u.new_meter, u.serial, 'import', $7 from unnest($1::uuid[], $2::text[], $3::timestamptz[], $4::numeric[], $5::boolean[], $6::text[]) as u(id, meter, at, value, new_meter, serial) on conflict (meter_id, taken_at) do nothing", c.Ct,
+            await c.Tx.ExecAsync("insert into reading (id, meter_id, taken_at, value, new_meter, serial, source, created_by) select u.id, u.meter, u.moment, u.value, u.new_meter, u.serial, 'import', $7 from unnest($1::uuid[], $2::text[], $3::timestamptz[], $4::numeric[], $5::boolean[], $6::text[]) as u(id, meter, moment, value, new_meter, serial) on conflict (meter_id, taken_at) do nothing", c.Ct,
                 plan.Inserts.Select(_ => Ids.New()).ToArray(), plan.Inserts.Select(x => x.Meter).ToArray(), plan.Inserts.Select(x => DateTimeOffset.FromUnixTimeMilliseconds(x.Ms)).ToArray(),
                 plan.Inserts.Select(x => x.Value).ToArray(), plan.Inserts.Select(x => x.New).ToArray(), plan.Inserts.Select(x => x.Serial).ToArray(), c.UserId);
         var hours = 0;
