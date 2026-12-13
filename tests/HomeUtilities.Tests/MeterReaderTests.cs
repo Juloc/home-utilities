@@ -9,6 +9,6 @@ public class MeterReaderTests
     {
         var r = await new MeterReader().ReadAsync(Guid.NewGuid(), [0xff, 0xd8], "image/jpeg", CancellationToken.None);
         Assert.False(r.Ok);
-        Assert.Equal("ai.unsupported_input", r.Error!.Code);
+        Assert.Equal("ai_unsupported_input", r.Error!.Code);
     }
 }
