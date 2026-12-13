@@ -120,9 +120,16 @@ All data is made up (C-06). Because `golden.mjs` re-states `Rows.cs`, the real c
 
 Roles: `admin` (the owner) holds all; `member` holds `readings.read` and `readings.write`.
 
-**Stopgap:** base has no bar chart (reported to the JulOS chief, next base batch). Only the month bars need one:
-`src/HomeUtilities/Components/Stopgaps/MonthBars.cs` with width classes in `Assets/app.css` (like base `Meter`'s `meter-w-N`),
-comment `STOPGAP until base fixes: bar chart (reported 2026-12-11)`. When base has it, the app switches and deletes it.
+**As built (step 2b).** The month bars are base `Chart` with `ChartKind.Bars` (base 2.0.0), no stopgap. The code is in `src/HomeUtilities/Pages/Year/`
+(`YearModel` builds every figure from the store's data with the logic, pure and tested against `golden.json`; `YearSections` writes the cards) and
+`Pages/Read/` (`ReadModel` is the overview and the check before saving; `ReadPage`, and `ReadDeletePage` for the question before "Letzte löschen").
+Where the page differs from the card, each with its reason:
+- The year and the month chart are chosen in the address (`/?year=2026&pick=strom`), so the page works without script (PAGE-01) and keeps its choice on reload. The choice of the chart is a `Capsule` of links, not a `FormSegmented`: six choices do not fit side by side at 375 px, and a form would need a button.
+- The card's tap on a month is not built: the `Chart` shows every value of a month in its tip and in its table for a screen reader. The running month is named in a note.
+- Water is shown in litres, rounded to 100 litres, as the card did; the chart takes the litres.
+- A saved reading leads back to `/ablesen` with a hint; a warning of the check (not a block) is shown with a tick "Die Zahl stimmt, trotzdem speichern", and saves only after it.
+- The value of a reading is a `FormControl` (text with the decimal keypad): base `NumberBox` only shows a number.
+- Texts that said "Foto" now say "Ablesung" while the app has no photo (milestone 2).
 
 ## 7. Later milestones (not built now)
 

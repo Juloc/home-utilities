@@ -17,6 +17,10 @@ Paused by the owner's decision of 2026-12-12 (side apps wait; JulOS, the main ap
 - The query windows of the year card are copied into `Rows.cs` as comments and not yet checked in a run.
 - The golden has seven `check` cases; the JS `check` has no serial parameter, serial is covered by `normSerial`.
 
+## Builder 2b (branch `pages`)
+
+Year page `/` and reading page `/ablesen` built against `IHomeStore` (docs/ARCHITECTURE.md section 6, "As built"); the walkthrough seed and pages list are in `scripts/`.
+
 ## Next after the pause
 
 Opus review of builder 1, then builder 2a (data and import) and 2b (pages), section 8 of `docs/ARCHITECTURE.md`.
