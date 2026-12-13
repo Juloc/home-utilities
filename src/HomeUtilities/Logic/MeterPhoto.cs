@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using Base.Core;
 
 namespace HomeUtilities.Logic;
@@ -41,17 +40,31 @@ public static class MeterPhoto
         var from = text.IndexOf('{', StringComparison.Ordinal);
         var to = text.LastIndexOf('}');
         if (from < 0 || to < from) return bad;
-        JsonNode? node;
-        try { node = JsonNode.Parse(text[from..(to + 1)]); }
+        JsonDocument doc;
+        try { doc = JsonDocument.Parse(text[from..(to + 1)]); }
         catch (JsonException) { return bad; }
-        if (node is not JsonObject obj) return bad;
-        var value = Checks.ParseValue(Field(obj, "stand"));
-        var kind = Field(obj, "art").ToLowerInvariant();
-        return new MeterRead(value, Field(obj, "zaehlernummer"), kind);
+        using (doc)
+        {
+            if (doc.RootElement.ValueKind != JsonValueKind.Object) return bad;
+            var value = Checks.ParseValue(Field(doc.RootElement, "stand"));
+            var kind = Field(doc.RootElement, "art").ToLowerInvariant();
+            return new MeterRead(value, Field(doc.RootElement, "zaehlernummer"), kind);
+        }
     }
 
-    private static string Field(JsonObject obj, string name) =>
-        obj[name] is JsonValue v ? (v.TryGetValue<string>(out var s) ? s : v.ToString()).Trim() : "";
+    // Read as JSON.parse does: a repeated name is not an error, the last one counts. Text and numbers and true/false count, anything else is empty.
+    private static string Field(JsonElement obj, string name)
+    {
+        JsonElement? found = null;
+        foreach (var p in obj.EnumerateObject())
+            if (p.Name == name) found = p.Value;
+        return found switch
+        {
+            { ValueKind: JsonValueKind.String } v => v.GetString()!.Trim(),
+            { ValueKind: JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False } v => v.GetRawText().Trim(),
+            _ => "",
+        };
+    }
 
     /// <summary>The meter this photo is most likely of, or "" when unsure. A meter number seen on an earlier reading comes first; then the kind (warm to bad_warm, kalt to bad_kalt, waerme, strom).</summary>
     /// <param name="knownSerials">The meter number of earlier readings, each with the id of its meter.</param>
@@ -61,13 +74,9 @@ public static class MeterPhoto
         if (nr.Length > 0)
             foreach (var (meterId, s) in knownSerials)
                 if (Checks.NormSerial(s) == nr) return meterId;
-        return (kind ?? "").Trim().ToLowerInvariant() switch
-        {
-            "warm" => "bad_warm",
-            "kalt" => "bad_kalt",
-            "waerme" => "waerme",
-            "strom" => "strom",
-            _ => "",
-        };
+        // By kind only when exactly one meter has it: "kalt" is the bath and the cellar, so it is no guess (reading-card.js, guess).
+        var k = (kind ?? "").Trim().ToLowerInvariant();
+        var of = k.Length == 0 ? [] : Meters.All.Where(m => m.Kind == k).ToList();
+        return of.Count == 1 ? of[0].Id : "";
     }
 }

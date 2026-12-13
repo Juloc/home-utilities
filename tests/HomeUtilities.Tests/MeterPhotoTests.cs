@@ -63,7 +63,7 @@ public class MeterPhotoTests
 
     [Theory]
     [InlineData("warm", "bad_warm")]
-    [InlineData("kalt", "bad_kalt")]
+    [InlineData("kalt", "")]   // the bath and the cellar are both cold: no guess (M1)
     [InlineData("waerme", "waerme")]
     [InlineData("strom", "strom")]
     [InlineData("WARM", "bad_warm")]
@@ -75,4 +75,12 @@ public class MeterPhotoTests
     [Fact]
     public void An_empty_serial_never_matches()
         => Assert.Equal("", MeterPhoto.Guess("", "", [("keller", "")]));
+
+    [Fact]
+    public void A_repeated_field_does_not_throw_and_the_last_one_counts()
+    {
+        var r = MeterPhoto.Parse("""{"stand":"1.5","stand":"2.5","zaehlernummer":"1","art":"warm"}""");
+        Assert.True(r.Ok);
+        Assert.Equal(new MeterRead(2.5m, "1", "warm"), r.Value);
+    }
 }
