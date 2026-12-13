@@ -66,7 +66,6 @@ public static class HomeUtilitiesHost
         builder.AddBase(definition);
         // the household's data (readings, settings, sensor hours) behind the contract the pages use
         builder.Services.AddSingleton<Service.IHomeStore, Data.HomeStore>();
-        builder.Services.AddSingleton<Service.IMeterReader, Service.MeterReader>();
         builder.Services.AddSingleton<ReminderSender>().AddSingleton<ReminderWorker>().AddHostedService(sp => sp.GetRequiredService<ReminderWorker>());   // the monthly reminder (2e)
         var app = builder.Build();
         app.UseBase();

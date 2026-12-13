@@ -13,9 +13,8 @@ Work resumed on the owner's order ("Weiter volle kraft", then "alle apps"). Scop
 
 ## Next
 
-- 2c settings page for prices and fees (after 2a's store), 2d photo with AI (stopgap in base 2.0.1's shape:
-  `AskAsync(person, purpose, system, text, images: IReadOnlyList<(string MediaType, byte[] Data)>, ct)`, jpeg/png/webp, 4 MB after
-  downscale to about 2048 px; FileDrop with Capture), 2e monthly reminder through base's `Notifier`.
+- 2c settings page for prices and fees (after 2a's store), 2d2 photo with AI once base tags AI with images
+  (`HubAi.AskAsync(..., IReadOnlyList<AiImage> images, ct)`; no stopgap, the owner's rule; FileDrop with Capture), 2e monthly reminder through base's `Notifier`.
 - ha-zaehler builds `cli/zaehler.py export` to `docs/IMPORT-FORMAT.md`; the chief runs it once (file private, outside every repo).
 
 ## Steps only the owner can do (put them in the release notes)

@@ -10,8 +10,8 @@ Every build, test and check: `BASE_REPO=$HOME/projects/base nice -n 10 devq base
 | 2a data and import | `data` | `Data/`, `Service/` (implements `IHomeStore`), `Pages/Import/`, keys `import.*`, `docs/IMPORT-FORMAT.md`, `docs/DECISIONS.md` | running | import twice = same database; check green |
 | 2b year and reading pages | `pages` | `Pages/Year/`, `Pages/Read/`, `Pages/Home/HomePage.cs`, `Assets/app.css`, keys `year.*` `read.*`, walkthrough files | running | model = golden figures; walkthrough green |
 | 2c prices and fees | `prices` | `Pages/Prices/`, `Logic/ConfigEdit.cs`, keys `prices.*` | after 2a's `HomeStore` is pushed | edits keep the config valid; check green |
-| 2d1 photo logic | `photo` | `Logic/Exif.cs`, `Logic/MeterPhoto.cs`, `Service/IMeterReader.cs`, `Service/MeterReader.cs` | now | golden-style tests green |
-| 2d2 photo page | `photo` (after merges) | `Pages/Read/Photo*.cs`, keys `photo.*` | after 2b is merged and base 2.0.1 is out | photo → AI → prefilled form, walkthrough green |
+| 2d1 photo logic | `photo` | `Logic/Exif.cs`, `Logic/MeterPhoto.cs` | done | golden-style tests green |
+| 2d2 photo page | `photo2` | `Service/ReadMeterPhoto.cs`, `Pages/Read/Photo*.cs`, keys `photo.*` | after 2b is merged and base tags AI with images | photo → AI → prefilled form, walkthrough green |
 | 2e monthly reminder | `reminder` | `Workers/ReminderWorker.cs`, `Logic/ReminderRule.cs`, `Service/Reminder*.cs`, `Migrations/005_reminder.sql`, keys `reminder.*`, one card in `Pages/Home/SettingsPage.cs` | now | rule tests green; check green |
 
 ## 2c prices and fees
@@ -33,10 +33,10 @@ Tests: ConfigEdit on the golden config (order kept, newest last, a date before t
   (`stand`, `zaehlernummer`, `art`); `Parse(string answer)` reads the AI's text (JSON, also inside a ```json fence) into `MeterRead(decimal? Value, string Serial, string Kind)`,
   value through `Checks.ParseValue`; `Guess(serial, kind, readings)` as `guess` of the card (known serial first, then kind: warm → bad_warm, kalt → bad_kalt, waerme, strom).
   Tests: answers ok, fenced, empty fields, garbage; Guess cases.
-- `Service/IMeterReader.cs`: `Task<Result<MeterRead>> ReadAsync(Guid person, byte[] jpeg, string mediaType, CancellationToken ct)`.
-  `Service/MeterReader.cs`: until base 2.0.1 it answers the fixed code `ai_unsupported_input` (comment `STOPGAP until base 2.0.1: AI with an image`,
-  the shape base will have: `AskAsync(person, purpose, system, text, images: IReadOnlyList<(string MediaType, byte[] Data)>, ct)`); the page then falls back to typing.
-  Purpose key `readings.photo`. A refusal `ai_files_not_allowed` is shown as "Bilder sind für diese App in der KI-App nicht erlaubt".
+- No stopgap (the owner's rule of 13 December: no workarounds, no copies of base parts). The service that sends the photo to the AI
+  (`Service/ReadMeterPhoto.cs`, one class per operation, purpose key `readings.photo`, `HubAi.AskAsync(..., IReadOnlyList<AiImage> images, ct)`)
+  is built in 2d2, after base tags AI with images. Refusals `ai_files_not_allowed` and `ai_unsupported_input` are shown with their texts
+  ("Bilder sind für diese App in der KI-App nicht erlaubt"); the page then falls back to typing.
 
 ## 2d2 photo page (later)
 
