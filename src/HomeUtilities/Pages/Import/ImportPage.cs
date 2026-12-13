@@ -22,7 +22,8 @@ public sealed class ImportPage(StoreImport store, ReadImport read, ApplyImport a
     /// <summary>32 MiB for the file and a little for the form around it.</summary>
     public const int BodyLimit = StoreImport.MaxBytes + 64 * 1024;
 
-    private static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
+    // German number signs written by hand: the container runs without ICU (globalization-invariant), so no culture but the invariant one exists
+    private static readonly NumberFormatInfo De = new() { NumberDecimalSeparator = ",", NumberGroupSeparator = ".", NumberGroupSizes = [3] };
 
     private ImportPreview? _preview;
     private Guid _id;
