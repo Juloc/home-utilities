@@ -59,6 +59,7 @@ public static class HomeUtilitiesHost
         if (args.Contains(DeskDemoFlag))
             definition = definition with { Desk = new Base.Web.Desk.DeskOptions { Apps = _ => [new("todo", "Todo", "/icon.svg", "/", Symbol: "check"), new("calendar", "Calendar", "/icon.svg", "https://calendar.example.com/", "dates", Symbol: "calendar"), new("notes", "Notes", "/icon.svg", "https://notes.example.com/", Symbol: "school")] } };
         builder.AddBase(definition);
+        builder.Services.AddSingleton<Service.IMeterReader, Service.MeterReader>();
         var app = builder.Build();
         app.UseBase();
         app.MapBase();
