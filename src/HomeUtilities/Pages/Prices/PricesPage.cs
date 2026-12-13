@@ -12,7 +12,7 @@ namespace HomeUtilities.Prices;
 /// own question) remove the newest price. Every change keeps the config valid and the old doc in the history (<see cref="PriceSave"/>). One service call to show it; a post is one more.
 /// </summary>
 [Page(Address, BasePermissions.Settings, MaxBody = 4096)]
-public sealed class PricesPage(ReadPrices read, AddPrice add, SetYearFee setFee) : Page
+public sealed class PricesPage(ReadPrices read, AddPrice add, SetYearFee setFee, TimeProvider clock) : Page
 {
     public const string Address = "/einstellungen/preise";
 
@@ -76,7 +76,7 @@ public sealed class PricesPage(ReadPrices read, AddPrice add, SetYearFee setFee)
     private IComponent FeeForm() => new Card("prices.fees",
         new Table<YearFee>(_view.Years, FeeColumns, "prices.no_fees"),
         new Form(Address + "?do=fee",
-            new FormControl("year", "prices.year", Form, maxLength: 4, start: DateTime.UtcNow.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)).Required().Hints("off", "numeric"),
+            new FormControl("year", "prices.year", Form, maxLength: 4, start: Logic.JsTime.LocalYear(clock.GetUtcNow().ToUnixTimeMilliseconds()).ToString(System.Globalization.CultureInfo.InvariantCulture)).Required().Hints("off", "numeric"),
             new FormControl("fee", "prices.fee", Form, maxLength: 12).Required().Hints("off", "decimal").Hint("prices.fee_hint"),
             new El(Tag.Div, new Button("prices.fee_button", ButtonKind.Primary) { IconName = Ic.Check }).Class("cluster").Class("end")));
 
