@@ -11,6 +11,7 @@ namespace HomeUtilities.ReadPages;
 /// a block shows its words and saves nothing, a warning asks once for a tick. A saved reading leads back to this page (post, redirect, get), so a reload writes nothing twice.
 /// </summary>
 [Page("/ablesen", "readings.write", MaxBody = 8192)]
+[Budget(Kb = 100)]   // declared: the store (IHomeStore) opens its own connection for each of its calls, which the budget counts as connections of the request
 public sealed class ReadPage(IHomeStore store, TimeProvider clock) : Page
 {
     private List<MeterRow> _rows = [];
