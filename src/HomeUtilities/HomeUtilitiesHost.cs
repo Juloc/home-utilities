@@ -5,6 +5,8 @@ using Base.Service;
 using Base.Ui;
 using Base.Web;
 using Base.Web.Settings;
+using HomeUtilities.Service;
+using HomeUtilities.Workers;
 
 namespace HomeUtilities;
 
@@ -24,6 +26,7 @@ public static class HomeUtilitiesHost
         // the app has no tables yet (the migrations come with the data step)
         Description = new Localized("Water, heat and electricity at home: meter readings, use and costs.", "Wasser, Wärme und Strom im Zuhause: Zählerstände, Verbrauch und Kosten."),
         Icon = "activity",
+        Settings = [SettingRule.Bool(ReminderSender.SettingKey, SettingScope.Person)],   // the person's switch of the monthly reminder, on until switched off
         // the menu: the year page, and the settings at the foot (and in the person menu)
         Places =
         [
@@ -59,6 +62,7 @@ public static class HomeUtilitiesHost
         if (args.Contains(DeskDemoFlag))
             definition = definition with { Desk = new Base.Web.Desk.DeskOptions { Apps = _ => [new("todo", "Todo", "/icon.svg", "/", Symbol: "check"), new("calendar", "Calendar", "/icon.svg", "https://calendar.example.com/", "dates", Symbol: "calendar"), new("notes", "Notes", "/icon.svg", "https://notes.example.com/", Symbol: "school")] } };
         builder.AddBase(definition);
+        builder.Services.AddSingleton<ReminderSender>().AddSingleton<ReminderWorker>().AddHostedService(sp => sp.GetRequiredService<ReminderWorker>());   // the monthly reminder (2e)
         var app = builder.Build();
         app.UseBase();
         app.MapBase();
