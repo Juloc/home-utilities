@@ -53,6 +53,7 @@ import.apply.blocked = The settings of the file are not good. Fix that in the ex
 import.apply.nothing = There is nothing to apply: everything is saved like this already.
 stepup.for.import.apply = The import replaces readings, sensor hours and settings of the household. The button confirms that it is you.
 import.applied = Applied: {readings} readings, {hours} sensor hours.
+err.import.gone = This preview is gone. Upload the file again.
 import.err.gone = This preview is gone. Upload the file again.
 import.err.failed = That did not work.
 import.err.no_file = Choose a file.
