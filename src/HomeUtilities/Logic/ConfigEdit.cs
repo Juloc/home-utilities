@@ -15,7 +15,7 @@ public sealed record EditResult(JsonNode? Doc, string? Code)
 /// </summary>
 public static partial class ConfigEdit
 {
-    /// <summary>The codes an edit answers with; every one has a text <c>prices.err.&lt;code&gt;</c>.</summary>
+    /// <summary>The codes an edit answers with. A code without a field has a text <c>err.&lt;code&gt;</c>; one that belongs to a field (date, date too early, value, year) is shown at that field (<c>form.error.*</c>, see PriceSave.Failure).</summary>
     public static class Codes
     {
         public const string Meter = "meter_unknown", List = "list_unknown", Date = "date_invalid", DateTooEarly = "date_too_early", Value = "value_invalid", Empty = "list_empty", LastPrice = "last_price", Year = "year_invalid", NoConfig = "no_config";
