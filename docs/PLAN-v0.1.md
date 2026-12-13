@@ -34,9 +34,9 @@ Tests: ConfigEdit on the golden config (order kept, newest last, a date before t
   value through `Checks.ParseValue`; `Guess(serial, kind, readings)` as `guess` of the card (known serial first, then kind: warm → bad_warm, kalt → bad_kalt, waerme, strom).
   Tests: answers ok, fenced, empty fields, garbage; Guess cases.
 - `Service/IMeterReader.cs`: `Task<Result<MeterRead>> ReadAsync(Guid person, byte[] jpeg, string mediaType, CancellationToken ct)`.
-  `Service/MeterReader.cs`: until base 2.0.1 it answers the fixed code `ai.unsupported_input` (comment `STOPGAP until base 2.0.1: AI with an image`,
+  `Service/MeterReader.cs`: until base 2.0.1 it answers the fixed code `ai_unsupported_input` (comment `STOPGAP until base 2.0.1: AI with an image`,
   the shape base will have: `AskAsync(person, purpose, system, text, images: IReadOnlyList<(string MediaType, byte[] Data)>, ct)`); the page then falls back to typing.
-  Purpose key `readings.photo`. A refusal `ai.files_not_allowed` is shown as "Bilder sind für diese App in der KI-App nicht erlaubt".
+  Purpose key `readings.photo`. A refusal `ai_files_not_allowed` is shown as "Bilder sind für diese App in der KI-App nicht erlaubt".
 
 ## 2d2 photo page (later)
 

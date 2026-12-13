@@ -22,4 +22,4 @@ Work resumed on the owner's order ("Weiter volle kraft", then "alle apps"). Scop
 
 1. Home Assistant access for the export on this machine: `~/.config/ha-zaehler/config.json` and its token file (did not come along in the move).
 2. AI app (live instance, first sign-in there first): connect home-utilities to the AI (scope ai), then on `/apps/<id>` of
-   home-utilities tick "Files". Without it a photo answers 403 `files_not_allowed`, shown as "Bilder sind für diese App in der KI-App nicht erlaubt".
+   home-utilities tick "Files". Without it a photo answers 403 `ai_files_not_allowed`, shown as "Bilder sind für diese App in der KI-App nicht erlaubt".
