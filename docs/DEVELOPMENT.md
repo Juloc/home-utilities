@@ -3,7 +3,7 @@
 One container plus PostgreSQL, built on the shared base (version 2.0.0-dev.68, a copy in `base/`). The pages are built on the server from C# components; there is no build step for the browser.
 
 - Rules: [CLAUDE.md](../CLAUDE.md) and [base/RULES.md](../base/RULES.md). How to build a page, a service, a component and the texts: [base/GUIDE.md](../base/GUIDE.md).
-- The app's own code is in `src/HomeUtilities/`: its definition and the four calls in `HomeUtilitiesHost.cs`, the pages and services beside it, the texts in `Texts/de.txt` and `en.txt`, the SQL in `Migrations/`. `base/` is a copy of the base and is not edited here.
+- The app's own code is in `src/HomeUtilities/`: its definition and the four calls in `HomeUtilitiesHost.cs`, the pages beside it, the texts in `Texts/de.txt` and `en.txt`, the SQL in `Migrations/`. `base/` is a copy of the base and is not edited here.
 - The parts of the interface with their code: `http://localhost:8080/base/catalog` (when the app runs).
 - Run without Docker: a PostgreSQL, then `BASE_DB="Host=...;Database=...;Username=...;Password=..." dotnet run --project src/HomeUtilities`.
 - Before every push: `base/tools/check.sh` (the build, the file rules, the tests with the page budgets, the walkthrough; `--quick` leaves the walkthrough out). Its last line is `check: green` or `check: red (...)`.

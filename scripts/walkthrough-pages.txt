@@ -2,14 +2,6 @@
 # "{{select ...}}" is replaced by the first value of that query against the throwaway database, so a page of one entry needs no id written here.
 # "@start /path" names the page a signed-in person lands on when it is not "/" (an app whose home is elsewhere). "@behaviours" runs the behaviours of the start app's own pages (a list of rows with choosing, the head over a long list, a deferred part);
 # they are for the start app's pages, so an app with its own pages leaves it out (the base repository always runs them).
-/items/new
-# the assistant (a template): step 1 by get, and the summary of step 3; step 2 is only an answer to a post
-/items/import
-/items/import?done=3
-/items/{{select id from sk_items order by id limit 1}}
-/items/{{select id from sk_items order by id limit 1}}/edit
-/items/{{select id from sk_items order by id limit 1}}/delete
-/about
 /base/catalog
 # the catalogue's demo desk: a whole desktop shell (SHELL-03), the launcher on a phone
 /base/catalog/desk
@@ -50,7 +42,6 @@
 /settings/access-tokens/00000000-0000-7000-8000-0000000000e1/revoke
 # what an AI may do without asking and what it did (1.3, TOOL-03): the list of the write tools with their states, the choice of one tool (one with an undo), and the calls with an Undo button
 /settings/ai-tools
-/settings/ai-tools/set_item_done
 /settings/ai-activity
 # the file part (decision 407): the page of the files, the page that shares one, the question before deleting it and before taking a link back
 /files
