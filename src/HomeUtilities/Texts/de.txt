@@ -111,3 +111,7 @@ err.list_unknown = Diese Liste gibt es nicht.
 photo.bad_answer = Die KI hat keinen Stand geliefert. Bitte den Stand eintippen.
 err.ai_files_not_allowed = Bilder sind für diese App in der KI-App nicht erlaubt
 err.ai_unsupported_input = Die KI kann gerade keine Fotos lesen. Bitte den Stand eintippen.
+reminder.title = Monatliche Erinnerung ans Ablesen
+reminder.intro = Am zweiten Samstag im Monat ab 11 Uhr bekommst du eine Benachrichtigung, die Zähler abzulesen.
+reminder.enable = Erinnerung einschalten
+reminder.enable_hint = Eine Benachrichtigung im Monat; ausgeschaltet bekommst du keine.
