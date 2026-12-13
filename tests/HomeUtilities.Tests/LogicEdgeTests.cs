@@ -118,4 +118,16 @@ public class LogicEdgeTests
         c["house"] = JsonNode.Parse("""{ "years": { "2025": { "result": null } } }""");
         Assert.Empty(Money.Payments(c, [], JsTime.Local(2026, 5, 1, 12)).Items);
     }
+
+    // ---- C5: the import slot of the electricity meter
+    [Fact]
+    public void Without_an_import_statistic_the_virtual_meter_is_not_taken_from_a_device()
+    {
+        var c = Cfg();
+        c["power"] = JsonNode.Parse("""{ "sensorSince": "2026-01-01", "devices": [{ "use": "w" }] }""");
+        var strom = Meters.MeterSet(c).First(m => m.Id == "strom");
+        Assert.Equal(["w", ""], strom.Measured!.Add);
+        var used = Rows(("w", EveryDay("2026-01-01T12:00:00", "2026-01-30T12:00:00", 10)));
+        Assert.Null(Series.Expected(strom, [R("2026-01-01T10:00:00", 100)], used, JsTime.Parse("2026-01-21T10:00:00")));
+    }
 }

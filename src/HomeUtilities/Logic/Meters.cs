@@ -50,7 +50,8 @@ public static class Meters
             if (m.Id == "strom" && J.Id(J.Get(p, "sensorSince")) is { } since)
             {
                 var devices = J.Items(J.Get(p, "devices")).Select(d => J.Id(J.Get(d, "use"))).OfType<string>().ToList();
-                var add = devices.Concat([J.Id(J.Get(p, "rawImport")) ?? J.Id(J.Get(p, "import"))]).OfType<string>().ToList();
+                // The import slot stays when there is none (empty): the last entry of Add is the import, and the forecast looks only at that one.
+                var add = devices.Concat([J.Id(J.Get(p, "rawImport")) ?? J.Id(J.Get(p, "import")) ?? ""]).ToList();
                 var less = new[] { J.Id(J.Get(p, "rawExport")) ?? J.Id(J.Get(p, "export")) }.OfType<string>().ToList();
                 // Raw sensors for the check against the meter; they may reach further back than the ones the dashboard counts.
                 meter = meter with { Until = since, Minus = devices, Measured = new Measured(add, less) };
