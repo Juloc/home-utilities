@@ -88,4 +88,18 @@ public class ExifTests
         Assert.Null(Exif.Date(cut.AsSpan(0, cut.Length - 25)));
         Assert.Null(Exif.Date(cut.AsSpan(0, 20)));
     }
+
+    // ---- M5, M6, C6
+    [Fact]
+    public void An_IFD_offset_beyond_int_gives_null_not_a_wrong_read()
+    {
+        byte[] jpeg = [0xff, 0xd8, 0xff, 0xe1, 0x00, 0x10, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00, 0x4d, 0x4d, 0x00, 0x2a, 0xff, 0xff, 0xff, 0xf8, 0xff, 0xd9];
+        Assert.Null(Exif.Date(jpeg));
+    }
+
+    [Theory]
+    [InlineData("2024:99:99 99:99:99")]
+    [InlineData("2023:02:30 10:00:00")]
+    [InlineData("2024:01:01 24:00:00")]
+    public void A_stamp_that_is_no_date_gives_null(string stamp) => Assert.Null(Exif.Date(Jpeg(stamp, true)));
 }

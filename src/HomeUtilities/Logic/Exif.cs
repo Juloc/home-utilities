@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace HomeUtilities.Logic;
@@ -34,7 +35,9 @@ public static partial class Exif
             var start = tiff + U32(jpeg, tiff, little, at2 + 8);
             var text = System.Text.Encoding.Latin1.GetString(jpeg.Slice(start, 19));
             var m = Stamp().Match(text);
+            // A stamp that is no date ("2024:99:99 99:99") is none; the JavaScript would pass it on. A deliberate difference (docs/DECISIONS.md).
             return m.Success && string.CompareOrdinal(m.Groups[1].Value, "2000") > 0
+                && DateTime.TryParseExact(m.Value, "yyyy:MM:dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)
                 ? $"{m.Groups[1].Value}-{m.Groups[2].Value}-{m.Groups[3].Value}T{m.Groups[4].Value}:{m.Groups[5].Value}"
                 : null;
         }
@@ -46,7 +49,7 @@ public static partial class Exif
         little ? BinaryPrimitives.ReadUInt16LittleEndian(b[(tiff + o)..]) : BinaryPrimitives.ReadUInt16BigEndian(b[(tiff + o)..]);
 
     private static int U32(ReadOnlySpan<byte> b, int tiff, bool little, int o) =>
-        (int)(little ? BinaryPrimitives.ReadUInt32LittleEndian(b[(tiff + o)..]) : BinaryPrimitives.ReadUInt32BigEndian(b[(tiff + o)..]));
+        checked((int)(little ? BinaryPrimitives.ReadUInt32LittleEndian(b[(tiff + o)..]) : BinaryPrimitives.ReadUInt32BigEndian(b[(tiff + o)..])));   // checked: an offset beyond int is a bad file, caught in Date
 
     private static int? Find(ReadOnlySpan<byte> b, int tiff, bool little, int dir, int tag)
     {
