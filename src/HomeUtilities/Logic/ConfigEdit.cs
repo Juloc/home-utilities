@@ -21,7 +21,7 @@ public static partial class ConfigEdit
         public const string Meter = "meter_unknown", List = "list_unknown", Date = "date_invalid", DateTooEarly = "date_too_early", Value = "value_invalid", Empty = "list_empty", LastPrice = "last_price", Year = "year_invalid", NoConfig = "no_config";
     }
 
-    [GeneratedRegex(@"^\d{4}-\d{2}-\d{2}$")]
+    [GeneratedRegex(@"^[0-9]{4}-[0-9]{2}-[0-9]{2}\z")]
     private static partial Regex DateText();
 
     /// <summary>The most a price per unit or per day may be: ConfigCheck refuses more ("cents entered?").</summary>

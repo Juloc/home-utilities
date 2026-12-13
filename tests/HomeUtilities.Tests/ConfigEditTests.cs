@@ -47,6 +47,10 @@ public class ConfigEditTests
     public void A_wrong_date_or_value_is_refused(string from, double value, string code) => Assert.Equal(code, ConfigEdit.AddPrice(Config(), "strom", "unit", from, (decimal)value).Code);
 
     [Fact]
+    public void Only_ascii_digits_make_a_date() =>
+        Assert.Equal(ConfigEdit.Codes.Date, ConfigEdit.AddPrice(Config(), "strom", "unit", "\u0662\u0660\u0662\u0667-\u0660\u0661-\u0660\u0661", 0.4m).Code);   // Arabic-Indic digits (C6)
+
+    [Fact]
     public void An_unknown_meter_or_list_is_refused()
     {
         Assert.Equal(ConfigEdit.Codes.Meter, ConfigEdit.AddPrice(Config(), "gas", "unit", "2027-01-01", 1m).Code);
