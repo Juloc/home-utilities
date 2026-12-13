@@ -171,9 +171,9 @@ public static class Money
         var thisYear = JsTime.LocalYear(today);
         foreach (var (year, entry) in YearEntries(config))
         {
-            if (J.Get(entry, "result") is { } result)
+            if (J.Has(entry, "result"))
             {
-                if (J.Str(J.Get(entry, "due")) is { Length: > 0 } due && string.CompareOrdinal(due, JsTime.IsoDay(today)) >= 0) items.Add(new PaymentItem(year, due, null, J.Num(result), false));
+                if (J.Str(J.Get(entry, "due")) is { Length: > 0 } due && string.CompareOrdinal(due, JsTime.IsoDay(today)) >= 0) items.Add(new PaymentItem(year, due, null, J.Num(J.Get(entry, "result")), false));
             }
             else if (year <= thisYear)
             {

@@ -29,7 +29,7 @@ public static partial class ConfigCheck
                 else if (list.Any(x => J.Num(x![1]) > 100)) errors.Add($"prices.{m.Id}.{key}: price above 100 euro, cents entered?");
             }
         }
-        if (J.Get(config, "firstFullYear") is { } ffy && !J.IsNum(ffy)) errors.Add("firstFullYear: year as a number");
+        if (J.Has(config, "firstFullYear") && !J.IsNum(J.Get(config, "firstFullYear"))) errors.Add("firstFullYear: year as a number");
         var ids = Meters.All.Select(m => m.Id).ToList();
         foreach (var a in J.Items(J.Get(config, "average", "items")))
         {
@@ -39,7 +39,7 @@ public static partial class ConfigCheck
         }
         foreach (var item in J.Items(J.Get(config, "solar", "items")))
             if (!(J.Str(J.At(item, 0)) is not null && J.IsNum(J.At(item, 1)))) errors.Add("solar.items: [name, euro]");
-        if (J.Get(config, "solar", "since") is { } solarSince && !IsDate(solarSince)) errors.Add("solar.since: date YYYY-MM-DD");
+        if (J.Has(J.Get(config, "solar"), "since") && !IsDate(J.Get(config, "solar", "since"))) errors.Add("solar.since: date YYYY-MM-DD");
         var power = J.Get(config, "power");
         if (J.Id(J.Get(power, "sensorSince")) is not null && (!IsDate(J.Get(power, "sensorSince")) || J.Id(J.Get(power, "import")) is null)) errors.Add("power: sensorSince needs a date and an import statistic");
         if (J.Get(config, "house", "years") is JsonObject years)
@@ -47,8 +47,8 @@ public static partial class ConfigCheck
             {
                 if (!YearKey().IsMatch(year)) errors.Add($"house.years.{year}: not a year");
                 foreach (var k in new[] { "fee", "paid", "result", "plan", "house", "reserve" })
-                    if (J.Get(e, k) is { } v && !J.IsNum(v)) errors.Add($"house.years.{year}.{k}: number");
-                if (J.Get(e, "due") is { } due && !IsDate(due)) errors.Add($"house.years.{year}.due: date YYYY-MM-DD");
+                    if (J.Has(e, k) && !J.IsNum(J.Get(e, k))) errors.Add($"house.years.{year}.{k}: number");
+                if (J.Has(e, "due") && !IsDate(J.Get(e, "due"))) errors.Add($"house.years.{year}.due: date YYYY-MM-DD");
                 if (J.Get(e, "read") is { } read && !(IsDate(J.Get(read, "date")) && Meters.All.Where(m => m.Id != "strom").All(m => J.IsNum(J.Get(read, m.Id))))) errors.Add($"house.years.{year}.read: date and all water and heat meters");
                 if (J.Get(e, "bill") is { } bill && !(new[] { "heat", "warm", "water" }.All(k => J.IsNum(J.Get(bill, "price", k)) && J.IsNum(J.Get(bill, "fixed", k))) && J.IsNum(J.Get(bill, "house")) && J.IsNum(J.Get(bill, "reserve"))))
                     errors.Add($"house.years.{year}.bill: price, fixed, house, reserve");

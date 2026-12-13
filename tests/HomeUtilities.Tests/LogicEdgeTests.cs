@@ -95,4 +95,27 @@ public class LogicEdgeTests
         Assert.Equal(before.Items, after.Items);
         Assert.Equal(before.Fee, after.Fee);
     }
+
+    // ---- C4: a JSON null is present, as in JavaScript
+    [Fact]
+    public void A_null_field_gives_the_message_of_the_JavaScript()
+    {
+        var c = Cfg();
+        c["firstFullYear"] = null;
+        c["solar"] = JsonNode.Parse("""{ "items": [], "since": null }""");
+        c["house"] = JsonNode.Parse("""{ "years": { "2025": { "fee": null, "paid": null, "result": null, "plan": null, "house": null, "reserve": null, "due": null } } }""");
+        var errors = ConfigCheck.Validate(c);
+        Assert.Contains("firstFullYear: year as a number", errors);
+        Assert.Contains("solar.since: date YYYY-MM-DD", errors);
+        Assert.Contains("house.years.2025.due: date YYYY-MM-DD", errors);
+        foreach (var k in new[] { "fee", "paid", "result", "plan", "house", "reserve" }) Assert.Contains($"house.years.2025.{k}: number", errors);
+    }
+
+    [Fact]
+    public void A_result_of_null_without_a_due_date_gives_no_payment()
+    {
+        var c = Cfg();
+        c["house"] = JsonNode.Parse("""{ "years": { "2025": { "result": null } } }""");
+        Assert.Empty(Money.Payments(c, [], JsTime.Local(2026, 5, 1, 12)).Items);
+    }
 }

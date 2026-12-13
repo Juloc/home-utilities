@@ -118,6 +118,9 @@ internal static class J
         return node;
     }
 
+    /// <summary>The key is there, whatever its value, also JSON <c>null</c> (JavaScript: <c>!== undefined</c>).</summary>
+    public static bool Has(JsonNode? node, string key) => node is JsonObject o && o.ContainsKey(key);
+
     public static string? Str(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
 
     public static decimal? Num(JsonNode? node) => node is JsonValue v && v.TryGetValue<decimal>(out var d) ? d : null;
