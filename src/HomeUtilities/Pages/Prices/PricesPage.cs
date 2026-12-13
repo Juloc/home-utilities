@@ -20,7 +20,12 @@ public sealed class PricesPage(ReadPrices read, AddPrice add, SetYearFee setFee,
 
     private static readonly Column<PriceLine>[] PriceColumns =
     [
-        new("prices.col.from", static (ref Html h, PriceLine r) => h.Text(r.From)),
+        new("prices.col.from", static (ref Html h, PriceLine r) =>
+        {
+            // the date in the person's language (base's date writer); a date the config holds in another shape stays as it is
+            if (DateOnly.TryParseExact(r.From, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day)) h.ShortDate(day);
+            else h.Text(r.From);
+        }),
         new("prices.col.price", static (ref Html h, PriceLine r) => h.Num((double)r.Value, Math.Clamp(ConfigEdit.Decimals(r.Value), 2, ConfigEdit.MaxDecimals))),
     ];
 

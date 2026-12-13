@@ -133,4 +133,15 @@ public class PricesPageTests
         Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
         Assert.Equal(3, Count(await store.ConfigAsync(), "strom", "unit"));
     }
+
+    [Fact]
+    public async Task The_table_shows_the_date_in_words_and_the_remove_question_names_the_kind_of_price()
+    {
+        var (kit, token, _, _) = await StartWithConfigAsync();
+        await using var disposeKit = kit;
+        var page = await (await kit.Client.SendAsync(kit.Get(PricesAddress, token))).Content.ReadAsStringAsync();
+        Assert.Contains("<time datetime=\"2026-01-01\"", page);       // base's date writer, not the raw text
+        var question = await (await kit.Client.SendAsync(kit.Get(RemoveAddress + "?meter=strom&list=day", token))).Content.ReadAsStringAsync();
+        Assert.True(question.Contains("Preis je Tag") || question.Contains("Price per day"), "the question says which list");
+    }
 }

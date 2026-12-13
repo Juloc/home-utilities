@@ -17,6 +17,8 @@ public sealed class RemovePage(ReadPrices read, RemoveNewestPrice remove) : Page
 
     private string _meter = "", _list = "", _from = "", _what = "";
 
+    private string KindKey => _list == "day" ? "prices.day" : "prices.unit";
+
     public override async ValueTask Load(PageContext c)
     {
         // the form posts to the same address with the same query, so an answer that shows the dialog again loads the same list
@@ -47,6 +49,7 @@ public sealed class RemovePage(ReadPrices read, RemoveNewestPrice remove) : Page
         page.Title("prices.remove_title").AddDialog(new DialogCard("prices.remove_title", PricesPage.Address,
             [
                 new ProblemNotice(Form.Problem),
+                new Muted(KindKey),
                 new Muted(new Say("prices.remove_question", ("name", _what))),
                 new Form($"{Address}?meter={Uri.EscapeDataString(_meter)}&list={Uri.EscapeDataString(_list)}", new HiddenField("meter", _meter), new HiddenField("list", _list), new HiddenField("from", _from)) { Id = id, Layout = "" },
             ],
