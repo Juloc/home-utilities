@@ -45,7 +45,9 @@ public sealed class PricesPage(ReadPrices read, AddPrice add, SetYearFee setFee,
             "fee" => (await c.Run(setFee, new NewFee(form.Get("year"), form.Get("fee")))).Error,
             _ => Error.NotFound(),
         };
-        return done is null ? PageResult.Redirect(Address, "hint.saved") : PageResult.From(done);
+        // a wrong field shows the form again; a problem of no field (the config would be invalid) shows the same, as a notice at the top, with what was typed (as base's PasskeyPages)
+        if (done is null) return PageResult.Redirect(Address, "hint.saved");
+        return done.Kind == ErrorKind.Invalid ? PageResult.Again(done) : PageResult.Fail(done);
     }
 
     private IComponent MeterCard(MeterPrices m)
