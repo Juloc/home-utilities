@@ -28,6 +28,9 @@ public interface IHomeStore
     /// <summary>The newest reading of a meter, or null.</summary>
     Task<StoredReading?> LastReadingAsync(string meterId, CancellationToken ct = default);
 
+    /// <summary>Saves the settings doc (home_config, id 1); the old doc is copied into home_config_history first, in the same transaction. Nothing is written when the doc is the stored one. Only <c>base.settings</c> may call it (the page or service that does names that permission).</summary>
+    Task SaveConfigAsync(JsonNode doc, Guid by, CancellationToken ct = default);
+
     /// <summary>The hourly rows of every sensor statistic.</summary>
     Task<RowSet> SensorHoursAsync(CancellationToken ct = default);
 

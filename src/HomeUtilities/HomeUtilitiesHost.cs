@@ -21,7 +21,6 @@ public static class HomeUtilitiesHost
     /// <summary>The app's definition. The roles and their permissions are the one table of SEC-03; the role "admin" holds every permission and names none.</summary>
     public static BaseAppOptions Options => new(AppIdValue, "Home Utilities", typeof(HomeUtilitiesHost).Assembly)
     {
-        // the app has no tables yet (the migrations come with the data step)
         Description = new Localized("Water, heat and electricity at home: meter readings, use and costs.", "Wasser, Wärme und Strom im Zuhause: Zählerstände, Verbrauch und Kosten."),
         Icon = "activity",
         // the menu: the year page, and the settings at the foot (and in the person menu)
@@ -59,6 +58,8 @@ public static class HomeUtilitiesHost
         if (args.Contains(DeskDemoFlag))
             definition = definition with { Desk = new Base.Web.Desk.DeskOptions { Apps = _ => [new("todo", "Todo", "/icon.svg", "/", Symbol: "check"), new("calendar", "Calendar", "/icon.svg", "https://calendar.example.com/", "dates", Symbol: "calendar"), new("notes", "Notes", "/icon.svg", "https://notes.example.com/", Symbol: "school")] } };
         builder.AddBase(definition);
+        // the household's data (readings, settings, sensor hours) behind the contract the pages use
+        builder.Services.AddSingleton<Service.IHomeStore, Data.HomeStore>();
         var app = builder.Build();
         app.UseBase();
         app.MapBase();
