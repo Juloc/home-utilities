@@ -90,8 +90,7 @@ public sealed class PricesPage(ReadPrices read, AddPrice add, SetYearFee setFee,
             page.Add(new EmptyState(Ic.Inbox, "prices.no_config", "prices.no_config_text", "/import", "prices.to_import", Ic.Right));
             return;
         }
-        // a problem that belongs to no field (the config would be invalid, nothing to remove) stands at the top
-        if (Form.Problem is { Fields: null } problem) page.Add(new Notice("danger", new ProblemText(problem)));
+        // a problem that belongs to no field (the config would be invalid) is shown by the form that was posted (its Id claims it)
         foreach (var m in _view.Meters) page.Add(MeterCard(m));
         page.Add(AddForm());
         page.Add(FeeForm());
