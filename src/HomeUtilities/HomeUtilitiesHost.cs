@@ -63,6 +63,7 @@ public static class HomeUtilitiesHost
         builder.AddBase(definition);
         // the household's data (readings, settings, sensor hours) behind the contract the pages use
         builder.Services.AddSingleton<Service.IHomeStore, Data.HomeStore>();
+        builder.Services.AddSingleton<Service.IMeterReader, Service.MeterReader>();
         var app = builder.Build();
         app.UseBase();
         app.MapBase();
