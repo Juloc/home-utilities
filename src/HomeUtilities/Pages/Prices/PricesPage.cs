@@ -20,14 +20,19 @@ public sealed class PricesPage(ReadPrices read, AddPrice add, SetYearFee setFee,
 
     private static readonly Column<PriceLine>[] PriceColumns =
     [
-        new("prices.col.from", static (ref Html h, PriceLine r) => h.Text(r.From)),
-        new("prices.col.price", static (ref Html h, PriceLine r) => h.Num((double)r.Value, 4)),
+        new("prices.col.from", static (ref Html h, PriceLine r) =>
+        {
+            // the date in the person's language (base's date writer); a date the config holds in another shape stays as it is
+            if (DateOnly.TryParseExact(r.From, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day)) h.ShortDate(day);
+            else h.Text(r.From);
+        }),
+        new("prices.col.price", static (ref Html h, PriceLine r) => h.Num((double)r.Value, Math.Clamp(ConfigEdit.Decimals(r.Value), 2, ConfigEdit.MaxDecimals))),
     ];
 
     private static readonly Column<YearFee>[] FeeColumns =
     [
         new("prices.col.year", static (ref Html h, YearFee r) => h.Number(r.Year)),
-        new("prices.col.fee", static (ref Html h, YearFee r) => { if (r.Fee is { } f) h.Num((double)f, 2); }),
+        new("prices.col.fee", static (ref Html h, YearFee r) => { if (r.Fee is { } f) h.Num((double)f, Math.Clamp(ConfigEdit.Decimals(f), 2, ConfigEdit.MaxDecimals)); }),
     ];
 
     public override async ValueTask Load(PageContext c)
@@ -45,7 +50,9 @@ public sealed class PricesPage(ReadPrices read, AddPrice add, SetYearFee setFee,
             "fee" => (await c.Run(setFee, new NewFee(form.Get("year"), form.Get("fee")))).Error,
             _ => Error.NotFound(),
         };
-        return done is null ? PageResult.Redirect(Address, "hint.saved") : PageResult.From(done);
+        // a wrong field shows the form again; a problem of no field (the config would be invalid) shows the same, as a notice at the top, with what was typed (as base's PasskeyPages)
+        if (done is null) return PageResult.Redirect(Address, "hint.saved");
+        return done.Kind == ErrorKind.Invalid ? PageResult.Again(done) : PageResult.Fail(done);
     }
 
     private IComponent MeterCard(MeterPrices m)
@@ -70,7 +77,7 @@ public sealed class PricesPage(ReadPrices read, AddPrice add, SetYearFee setFee,
             new FormSelect("list", "prices.list", Form, lists, "unit"),
             new FormControl("from", "prices.from", Form, ControlKind.Date).Required().Hint("prices.from_hint"),
             new FormControl("value", "prices.value", Form, maxLength: 12).Required().Hints("off", "decimal").Hint("prices.value_hint"),
-            new El(Tag.Div, new Button("prices.add_button", ButtonKind.Primary) { IconName = Ic.Check }).Class("cluster").Class("end")));
+            new El(Tag.Div, new Button("prices.add_button", ButtonKind.Primary) { IconName = Ic.Check }).Class("cluster").Class("end")) { Id = "price-add" });
     }
 
     private IComponent FeeForm() => new Card("prices.fees",
@@ -78,7 +85,7 @@ public sealed class PricesPage(ReadPrices read, AddPrice add, SetYearFee setFee,
         new Form(Address + "?do=fee",
             new FormControl("year", "prices.year", Form, maxLength: 4, start: Logic.JsTime.LocalYear(clock.GetUtcNow().ToUnixTimeMilliseconds()).ToString(System.Globalization.CultureInfo.InvariantCulture)).Required().Hints("off", "numeric"),
             new FormControl("fee", "prices.fee", Form, maxLength: 12).Required().Hints("off", "decimal").Hint("prices.fee_hint"),
-            new El(Tag.Div, new Button("prices.fee_button", ButtonKind.Primary) { IconName = Ic.Check }).Class("cluster").Class("end")));
+            new El(Tag.Div, new Button("prices.fee_button", ButtonKind.Primary) { IconName = Ic.Check }).Class("cluster").Class("end")) { Id = "price-fee" });
 
     public override void Define(PageBody page)
     {
@@ -88,8 +95,7 @@ public sealed class PricesPage(ReadPrices read, AddPrice add, SetYearFee setFee,
             page.Add(new EmptyState(Ic.Inbox, "prices.no_config", "prices.no_config_text", "/import", "prices.to_import", Ic.Right));
             return;
         }
-        // a problem that belongs to no field (the config would be invalid, nothing to remove) stands at the top
-        if (Form.Problem is { Fields: null } problem) page.Add(new Notice("danger", new ProblemText(problem)));
+        // a problem that belongs to no field (the config would be invalid) is shown by the form that was posted (its Id claims it)
         foreach (var m in _view.Meters) page.Add(MeterCard(m));
         page.Add(AddForm());
         page.Add(FeeForm());

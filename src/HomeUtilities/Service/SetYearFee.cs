@@ -26,6 +26,7 @@ public sealed class SetYearFee(IHomeStore store) : Service<NewFee, None>
         if (string.IsNullOrWhiteSpace(input.Fee)) v.Fail("fee", Validator.Required);
         else if (Checks.ParseValue(input.Fee) is not { } x) v.Fail("fee", Validator.NotValid);
         else if (x < 0 || x > ConfigEdit.MaxFee) v.Fail("fee", Validator.OutOfRange);
+        else if (ConfigEdit.Decimals(x) > ConfigEdit.MaxDecimals) v.Fail("fee", "too_precise");
         return v.Error;
     }
 

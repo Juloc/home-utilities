@@ -109,6 +109,21 @@ internal sealed class AppKit : IAsyncDisposable
         return request;
     }
 
+    /// <summary>
+    /// A POST as the browser sends it: the session cookie, the same Origin and the form token of the session, read from the hidden field of <paramref name="formPage"/> (the page that holds the form; a GET with the cookie).
+    /// <paramref name="url"/> is where the form posts to. The answer is not followed (a 303 stays a 303).
+    /// </summary>
+    public async Task<HttpResponseMessage> PostAsync(string url, string token, IEnumerable<KeyValuePair<string, string>> fields, string formPage)
+    {
+        var html = await (await Client.SendAsync(Get(formPage, token))).Content.ReadAsStringAsync();
+        var found = System.Text.RegularExpressions.Regex.Match(html, "name=\"_token\"[^>]*?value=\"([^\"]+)\"|value=\"([^\"]+)\"[^>]*?name=\"_token\"");
+        Assert.True(found.Success, "no form token on " + formPage);
+        var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = new FormUrlEncodedContent([.. fields, new("_token", found.Groups[1].Success ? found.Groups[1].Value : found.Groups[2].Value)]) };
+        request.Headers.Add("Cookie", Cookies.SessionName(new AppId(HomeUtilitiesHost.AppIdValue), https: false) + "=" + token);
+        request.Headers.Add("Origin", Client.BaseAddress!.GetLeftPart(UriPartial.Authority));
+        return await Client.SendAsync(request);
+    }
+
     public async ValueTask DisposeAsync()
     {
         Client?.Dispose();
