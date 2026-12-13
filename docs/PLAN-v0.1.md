@@ -56,3 +56,21 @@ Who: every active person whose roles give `readings.write` and who did not switc
 Switch: one card on `/settings` "Monatliche Erinnerung ans Ablesen" (per person, base `SettingsStore`, default on).
 Tests (pure rule in `Logic/ReminderRule.cs`): `Due(now)` true on second Saturdays 11:00-15:59 Berlin, false on the first and third Saturday, false at 10:59 and 16:00,
 across DST; the month table blocks a second send; a switched-off person gets none.
+
+## 2f data access through the framework (after 2b is merged into `integrate`)
+
+Why: `IHomeStore`/`HomeStore` (the chief's contract of 13 December) open connections of their own, so every service that uses it is an
+`Op.Execute` with a foreign connection and the page budget test refuses it (PERF-02). Base's way: a read service uses `c.Sql` (the request's
+read connection, `Op.Read`), a write service uses `c.Tx` (`Op.Write`); SQL stands in `Data/` or `Logic/` methods that take that scope or
+transaction (SVC-01, PAGE-02). No `[Budget]` exception and no workaround (the owner's rule of 13 December).
+
+1. Remove `Service/IHomeStore.cs` and `Data/HomeStore.cs` and its registration. Add `Data/HomeQueries.cs` (static reads taking `SqlScope`:
+   config, readings per meter, last reading, sensor hours) and `Logic/HomeWrites.cs` (static writes taking `SqlTx`: add reading, delete
+   newest with `reading_deleted`, save config with history; the import's apply uses the same methods).
+2. Every service: a read is `Op.Read` with `c.Sql`, a write `Op.Write` with `c.Tx` (StepUp where it has one now). One class per operation.
+   The import's preview and apply, the prices, the year and reading pages, the reminder's sender (which runs without a request: it opens its
+   own transaction through the data sources, as base's workers do).
+3. `Logic/` into topic folders (SVC-01 warning, more than 8 files): `Logic/Calc/` (the port: JsTime, Meters, Series, Checks, Year, Money,
+   ConfigCheck, Rows), `Logic/Photo/` (Exif, MeterPhoto), `Logic/Settings/` (ConfigEdit), `Logic/Reminder/` (ReminderRule), with namespaces
+   to match; `Logic/HomeWrites.cs` goes to `Logic/Data/` if that keeps the root under 8.
+Done: `check.sh --quick` green with no `[Budget]` exception for a foreign connection; all earlier tests still pass unchanged in meaning.
