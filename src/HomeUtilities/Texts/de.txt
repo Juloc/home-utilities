@@ -53,6 +53,7 @@ import.apply.blocked = Die Einstellungen der Datei sind nicht in Ordnung. Behebe
 import.apply.nothing = Es gibt nichts zu übernehmen: alles ist schon so gespeichert.
 stepup.for.import.apply = Der Import ersetzt Zählerstände, Sensorstunden und Einstellungen des Haushalts. Mit dem Knopf bestätigst du, dass du es bist.
 import.applied = Übernommen: {readings} Zählerstände, {hours} Sensorstunden.
+err.import.gone = Diese Vorschau gibt es nicht mehr. Lade die Datei noch einmal hoch.
 import.err.gone = Diese Vorschau gibt es nicht mehr. Lade die Datei noch einmal hoch.
 import.err.failed = Das hat nicht geklappt.
 import.err.no_file = Wähle eine Datei.
