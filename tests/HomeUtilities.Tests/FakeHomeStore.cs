@@ -20,6 +20,8 @@ internal sealed class FakeHomeStore(JsonNode? config, Dictionary<string, List<Re
         Task.FromResult<StoredReading?>(readings.TryGetValue(meterId, out var l) && l.OrderBy(r => r.Ms).LastOrDefault() is { } r
             ? new StoredReading(Guid.NewGuid(), meterId, DateTimeOffset.FromUnixTimeMilliseconds(r.Ms), r.V, r.Neu, null, "hand") : null);
 
+    public Task SaveConfigAsync(JsonNode doc, Guid by, CancellationToken ct = default) => Task.CompletedTask;
+
     public Task<RowSet> SensorHoursAsync(CancellationToken ct = default) => Task.FromResult(hours);
 
     public Task<bool> AddReadingAsync(NewReading reading, Guid by, CancellationToken ct = default) { Added.Add(reading); return Task.FromResult(true); }
