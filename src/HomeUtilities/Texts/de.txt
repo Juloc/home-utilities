@@ -3,3 +3,7 @@ nav.year = Jahr
 year.title = Jahr
 year.sub = Wasser, Wärme und Strom im Zuhause.
 hint.saved = Gespeichert.
+reminder.title = Monatliche Erinnerung ans Ablesen
+reminder.intro = Am zweiten Samstag im Monat ab 11 Uhr bekommst du eine Benachrichtigung, die Zähler abzulesen.
+reminder.enable = Erinnerung einschalten
+reminder.enable_hint = Eine Benachrichtigung im Monat; ausgeschaltet bekommst du keine.

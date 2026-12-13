@@ -3,3 +3,7 @@ nav.year = Year
 year.title = Year
 year.sub = Water, heat and electricity at home.
 hint.saved = Saved.
+reminder.title = Monthly reminder to read the meters
+reminder.intro = On the second Saturday of the month from 11:00 you get a notification to read the meters.
+reminder.enable = Remind me
+reminder.enable_hint = One notification a month; switched off, you get none.
