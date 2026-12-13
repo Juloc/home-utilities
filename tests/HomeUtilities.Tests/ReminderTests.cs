@@ -62,4 +62,46 @@ public class ReminderTests
         Assert.Equal(1, await CountAsync(kit, a));
         Assert.Equal(0, await CountAsync(kit, g));
     }
+
+    private static DataSources Db(AppKit kit) => kit.App.Services.GetRequiredService<DataSources>();
+
+    [Fact]
+    public async Task Blocked_invited_and_unconfirmed_people_get_none()
+    {
+        await using var kit = await AppKit.StartAsync(background: false);
+        var (a, _) = await kit.AddPersonAsync("Anna Example", "member");
+        var (blocked, _) = await kit.AddPersonAsync("Bo Example", "member");
+        var (invited, _) = await kit.AddPersonAsync("Ida Example", "member");
+        var (unconfirmed, _) = await kit.AddPersonAsync("Uwe Example", "member");
+        await Db(kit).Write.ExecAsync("update users set state = 'blocked' where id = $1", default, blocked);
+        await Db(kit).Write.ExecAsync("update users set state = 'invited' where id = $1", default, invited);
+        await Db(kit).Write.ExecAsync("update users set totp_confirmed = false where id = $1", default, unconfirmed);
+        Assert.Equal(1, await kit.App.Services.GetRequiredService<ReminderWorker>().RunOnceAsync(SecondSaturday, default));
+        Assert.Equal(1, await CountAsync(kit, a));
+        Assert.Equal(0, await CountAsync(kit, blocked));
+        Assert.Equal(0, await CountAsync(kit, invited));
+        Assert.Equal(0, await CountAsync(kit, unconfirmed));
+    }
+
+    [Fact]
+    public async Task A_send_that_fails_is_retried_alone_in_the_next_round_and_nobody_is_told_twice()
+    {
+        await using var kit = await AppKit.StartAsync(background: false);
+        var (a, _) = await kit.AddPersonAsync("Anna Example", "member");
+        var (b, _) = await kit.AddPersonAsync("Ben Example", "member");
+        var (c, _) = await kit.AddPersonAsync("Cem Example", "member");
+        // the store of the notification refuses one person in round 1 (a real failure of the send, no stand-in for the notifier)
+        await Db(kit).Write.ExecAsync(
+            "create function refuse_b() returns trigger as $$ begin if new.user_id = '" + b + "'::uuid then raise exception 'refused'; end if; return new; end $$ language plpgsql", default);
+        await Db(kit).Write.ExecAsync("create trigger refuse_b before insert on notifications for each row execute function refuse_b()", default);
+        var worker = kit.App.Services.GetRequiredService<ReminderWorker>();
+        Assert.Equal(2, await worker.RunOnceAsync(SecondSaturday, default));
+        Assert.Equal(0, await CountAsync(kit, b));
+        await Db(kit).Write.ExecAsync("drop trigger refuse_b on notifications", default);
+        Assert.Equal(1, await worker.RunOnceAsync(SecondSaturday.AddMinutes(15), default));
+        Assert.Equal(0, await worker.RunOnceAsync(SecondSaturday.AddMinutes(30), default));
+        Assert.Equal(1, await CountAsync(kit, a));
+        Assert.Equal(1, await CountAsync(kit, b));
+        Assert.Equal(1, await CountAsync(kit, c));
+    }
 }
