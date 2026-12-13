@@ -106,4 +106,16 @@ public class PricesPageTests
         Assert.Contains("value=\"0,36\"", body);
         Assert.Equal(2, Count(await store.ConfigAsync(), "strom", "unit"));
     }
+
+    [Fact]
+    public async Task A_failed_add_does_not_empty_the_fee_form()
+    {
+        var (kit, token, _, _) = await StartWithConfigAsync();
+        await using var disposeKit = kit;
+        var answer = await kit.PostAsync(PricesAddress + "?do=add", token, [new("meter", "strom"), new("list", "unit"), new("from", "2027-01-01"), new("value", "abc")], PricesAddress);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, answer.StatusCode);
+        var body = await answer.Content.ReadAsStringAsync();
+        var year = System.Text.RegularExpressions.Regex.Match(body, "<input[^>]*name=\"year\"[^>]*>").Value;
+        Assert.Contains($"value=\"{DateTime.UtcNow.Year}\"", year);
+    }
 }

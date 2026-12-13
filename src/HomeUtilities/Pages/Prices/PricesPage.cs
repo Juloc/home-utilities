@@ -72,7 +72,7 @@ public sealed class PricesPage(ReadPrices read, AddPrice add, SetYearFee setFee,
             new FormSelect("list", "prices.list", Form, lists, "unit"),
             new FormControl("from", "prices.from", Form, ControlKind.Date).Required().Hint("prices.from_hint"),
             new FormControl("value", "prices.value", Form, maxLength: 12).Required().Hints("off", "decimal").Hint("prices.value_hint"),
-            new El(Tag.Div, new Button("prices.add_button", ButtonKind.Primary) { IconName = Ic.Check }).Class("cluster").Class("end")));
+            new El(Tag.Div, new Button("prices.add_button", ButtonKind.Primary) { IconName = Ic.Check }).Class("cluster").Class("end")) { Id = "price-add" });
     }
 
     private IComponent FeeForm() => new Card("prices.fees",
@@ -80,7 +80,7 @@ public sealed class PricesPage(ReadPrices read, AddPrice add, SetYearFee setFee,
         new Form(Address + "?do=fee",
             new FormControl("year", "prices.year", Form, maxLength: 4, start: Logic.JsTime.LocalYear(clock.GetUtcNow().ToUnixTimeMilliseconds()).ToString(System.Globalization.CultureInfo.InvariantCulture)).Required().Hints("off", "numeric"),
             new FormControl("fee", "prices.fee", Form, maxLength: 12).Required().Hints("off", "decimal").Hint("prices.fee_hint"),
-            new El(Tag.Div, new Button("prices.fee_button", ButtonKind.Primary) { IconName = Ic.Check }).Class("cluster").Class("end")));
+            new El(Tag.Div, new Button("prices.fee_button", ButtonKind.Primary) { IconName = Ic.Check }).Class("cluster").Class("end")) { Id = "price-fee" });
 
     public override void Define(PageBody page)
     {
