@@ -2,20 +2,15 @@
 
 Work resumed on the owner's order ("Weiter volle kraft", then "alle apps"). Scope of v0.1.0: `docs/SCOPE.md` (decisions of 13 December).
 
-## Done on dev
+## Where things stand (paused 13 December 17:10 until the limit resets)
 
-- Logic port with golden tests (74 green), base 2.0.0, data contract (migrations 001-004, `Service/IHomeStore.cs`).
-
-## Running
-
-- Builder 2a (branch `data`): HomeStore, import format (`docs/IMPORT-FORMAT.md`), `/import`.
-- Builder 2b (branch `pages`): `/` year page and `/ablesen`.
-
-## Next
-
-- 2c settings page for prices and fees (after 2a's store), 2d2 photo with AI once base tags AI with images
-  (`HubAi.AskAsync(..., IReadOnlyList<AiImage> images, ct)`; no stopgap, the owner's rule; FileDrop with Capture), 2e monthly reminder through base's `Notifier`.
-- ha-zaehler builds `cli/zaehler.py export` to `docs/IMPORT-FORMAT.md`; the chief runs it once (file private, outside every repo).
+- `dev`: logic port, base 2.0.0, data contract, plan (`docs/PLAN-v0.1.md`).
+- `integrate` (not yet on dev, compiles; last quick check: all tests green except the prices page budget, fixed since; the newest bundle is unchecked):
+  data and import (2a), prices (2c), photo logic (2d1), reminder (2e), the verified review fixes F1, F2, F4 (`docs/reviews/`).
+- `pages` (pushed, builder 2b stopped before its report, checks never ran): year page and `/ablesen`; it declares a `[Budget]` for the
+  store's own connections, which slice 2f removes (no exception may stay).
+- Next: merge `pages` into `integrate`, one quick check, then 2f (data access through `c.Sql`/`c.Tx`), then F3 (import fixes I1-I10),
+  then the full check with walkthrough and the merge into `dev`.
 
 ## Steps only the owner can do (put them in the release notes)
 
