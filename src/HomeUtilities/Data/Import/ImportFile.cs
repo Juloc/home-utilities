@@ -119,6 +119,6 @@ public sealed class ImportFile
                         return Error.Invalid("bad_points", $"{name}.{id}: a point has a start that is not " + (hours ? "a full hour" : "a time") + " or a change out of range.");
             }
         }
-        return new ImportFile { Exported = file.Exported is { Length: > 40 } e ? e[..40] : file.Exported, Readings = readings, Config = file.Config, Sensors = fileSensors.ToDictionary(k => k.Key, k => k.Value ?? []), Days = fileDays.ToDictionary(k => k.Key, k => k.Value ?? []) };
+        return new ImportFile { Exported = file.Exported is { Length: > 40 } text ? text[..40] : file.Exported, Readings = readings, Config = file.Config, Sensors = fileSensors.ToDictionary(k => k.Key, k => k.Value ?? []), Days = fileDays.ToDictionary(k => k.Key, k => k.Value ?? []) };
     }
 }
