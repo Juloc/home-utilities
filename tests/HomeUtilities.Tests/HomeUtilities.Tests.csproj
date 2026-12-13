@@ -19,5 +19,7 @@
     <None Include="budget-seed.sql" CopyToOutputDirectory="PreserveNewest" />
     <!-- the results of the JavaScript of the cards (ha-zaehler test/golden.json): the logic is compared with them -->
     <None Include="Golden\golden.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- the made-up export file of the import (docs/IMPORT-FORMAT.md), made from the golden inputs by Fixtures/make-export.py -->
+    <None Include="Fixtures\export.made-up.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
