@@ -21,6 +21,12 @@ Way A of `docs/JULOS-PLAN.md` in `ha-zaehler`: a base app from the JulOS store, 
 - **Finance:** Home Utilities computes use and the house statement; finance gets the money side (open payments, house fee, electricity cost) as expenses. The interface is agreed with the finance chief.
 - **Settings:** a settings page for prices and fees; bills stay a job for the AI chat with the command line at first (proposal, not asked).
 
+## Decisions of the owner (2026-12-13)
+
+- **First release v0.1.0** comes only with the photo with AI and the monthly reminder, plus a settings page for prices and fees (milestones 1 and 2 together); the Home Assistant cards keep running until the bridge (milestone 3).
+- **Real data:** the export is built in `ha-zaehler`; the chief runs it once with the access the cards already use; the file stays private outside every repository.
+- Pictures of every page go to the owner before the release.
+
 ## Out of scope for now
 
 Other homes or tenants, meters other than the five of today, export to tax or bookkeeping tools.

@@ -1,28 +1,30 @@
-# State (paused 2026-12-12)
+# State (13 December 2026)
 
-Paused by the owner's decision of 2026-12-12 (side apps wait; JulOS, the main apps, To-Do and Calendar first). Nothing runs.
+Work resumed on the owner's order ("Weiter volle kraft", then "alle apps"). Scope of v0.1.0: `docs/SCOPE.md` (decisions of 13 December).
 
-## Done
+## Done on dev
 
-- Scope agreed with the owner (`docs/SCOPE.md`), architecture and build plan reviewed once by a second Opus (`docs/ARCHITECTURE.md`).
-- Repository from base 2.0.0-dev.68, private on GitHub, branches `main` and `dev` (scaffold and docs only).
-- Builder 1, step 1 (branch `logic`): template example removed, roles and placeholder page; quick check was green.
-- Builder 1, step 2 (ha-zaehler branch `golden`): `cli/golden.mjs` and `test/golden.json`.
+- Logic port with golden tests (74 green), base 2.0.0, data contract (migrations 001-004, `Service/IHomeStore.cs`).
 
-## Half done (branch `logic-wip`, not merged)
+## Running
 
-- Steps 3-5 of builder 1: all of `src/HomeUtilities/Logic/` and the golden tests. Last check red: 73 of 74 tests pass;
-  `GoldenTests.Costs` fails only on the test side (start times compared as strings, "…Z" against "…00.000Z"): compare them as
-  instants, run `base/tools/check.sh --quick` through devq, then merge `logic-wip` into `logic` and `logic` into `dev`.
-- The query windows of the year card are copied into `Rows.cs` as comments and not yet checked in a run.
-- The golden has seven `check` cases; the JS `check` has no serial parameter, serial is covered by `normSerial`.
+- Builder 2a (branch `data`): HomeStore, import format (`docs/IMPORT-FORMAT.md`), `/import`.
+- Builder 2b (branch `pages`): `/` year page and `/ablesen`.
 
 ## Builder 2b (branch `pages`)
 
 Year page `/` and reading page `/ablesen` built against `IHomeStore` (docs/ARCHITECTURE.md section 6, "As built"); the walkthrough seed and pages list are in `scripts/`.
 
 ## Next after the pause
+## Next
 
-Opus review of builder 1, then builder 2a (data and import) and 2b (pages), section 8 of `docs/ARCHITECTURE.md`.
-Waiting for base: bar chart and camera capture (next base batch), AI with an image and the Home Assistant link.
-Finance: capability `utilities.payments` v1 is milestone 4; the shape goes to the finance chief once before it is built.
+- 2c settings page for prices and fees (after 2a's store), 2d photo with AI (stopgap in base 2.0.1's shape:
+  `AskAsync(person, purpose, system, text, images: IReadOnlyList<(string MediaType, byte[] Data)>, ct)`, jpeg/png/webp, 4 MB after
+  downscale to about 2048 px; FileDrop with Capture), 2e monthly reminder through base's `Notifier`.
+- ha-zaehler builds `cli/zaehler.py export` to `docs/IMPORT-FORMAT.md`; the chief runs it once (file private, outside every repo).
+
+## Steps only the owner can do (put them in the release notes)
+
+1. Home Assistant access for the export on this machine: `~/.config/ha-zaehler/config.json` and its token file (did not come along in the move).
+2. AI app (live instance, first sign-in there first): connect home-utilities to the AI (scope ai), then on `/apps/<id>` of
+   home-utilities tick "Files". Without it a photo answers 403 `ai_files_not_allowed`, shown as "Bilder sind für diese App in der KI-App nicht erlaubt".
