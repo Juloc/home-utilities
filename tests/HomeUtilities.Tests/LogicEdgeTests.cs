@@ -81,4 +81,18 @@ public class LogicEdgeTests
         // the normal case is unchanged
         Assert.Equal(2032, JsTime.LocalYear(Money.Payback(days, Bought(), Elec, now)!.Done!.Value));
     }
+
+    // ---- C3: keys of house.years that are no year
+    [Fact]
+    public void A_key_that_is_no_year_changes_nothing_in_the_payments()
+    {
+        var today = JsTime.Local(2026, 5, 1, 12);
+        var before = Money.Payments(Cfg(), [], today);
+        var c = Cfg();
+        ((JsonObject)c["house"]!["years"]!)["notes"] = new JsonObject { ["result"] = 5 };
+        ((JsonObject)c["house"]!["years"]!)["-2024"] = new JsonObject();
+        var after = Money.Payments(c, [], today);
+        Assert.Equal(before.Items, after.Items);
+        Assert.Equal(before.Fee, after.Fee);
+    }
 }

@@ -30,7 +30,8 @@ public static class Money
 
     private static List<(int Year, JsonNode? Entry)> YearEntries(JsonNode? config) =>
         J.Get(config, "house", "years") is JsonObject o
-            ? [.. o.Select(kv => (Year: int.Parse(kv.Key, System.Globalization.CultureInfo.InvariantCulture), Entry: kv.Value)).OrderBy(x => x.Year)]
+            ? [.. o.Where(kv => int.TryParse(kv.Key, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _))
+                .Select(kv => (Year: int.Parse(kv.Key, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture), Entry: kv.Value)).OrderBy(x => x.Year)]
             : [];
 
     /// <summary>What was paid for a year: the entry's <c>paid</c>, else twelve monthly fees, else null.</summary>
