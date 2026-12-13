@@ -21,13 +21,13 @@ public sealed class PricesPage(ReadPrices read, AddPrice add, SetYearFee setFee,
     private static readonly Column<PriceLine>[] PriceColumns =
     [
         new("prices.col.from", static (ref Html h, PriceLine r) => h.Text(r.From)),
-        new("prices.col.price", static (ref Html h, PriceLine r) => h.Num((double)r.Value, 4)),
+        new("prices.col.price", static (ref Html h, PriceLine r) => h.Num((double)r.Value, Math.Clamp(ConfigEdit.Decimals(r.Value), 2, ConfigEdit.MaxDecimals))),
     ];
 
     private static readonly Column<YearFee>[] FeeColumns =
     [
         new("prices.col.year", static (ref Html h, YearFee r) => h.Number(r.Year)),
-        new("prices.col.fee", static (ref Html h, YearFee r) => { if (r.Fee is { } f) h.Num((double)f, 2); }),
+        new("prices.col.fee", static (ref Html h, YearFee r) => { if (r.Fee is { } f) h.Num((double)f, Math.Clamp(ConfigEdit.Decimals(f), 2, ConfigEdit.MaxDecimals)); }),
     ];
 
     public override async ValueTask Load(PageContext c)

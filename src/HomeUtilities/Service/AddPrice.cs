@@ -28,6 +28,7 @@ public sealed class AddPrice(IHomeStore store) : Service<NewPrice, None>
         if (string.IsNullOrWhiteSpace(input.Value)) v.Fail("value", Validator.Required);
         else if (Checks.ParseValue(input.Value) is not { } x) v.Fail("value", Validator.NotValid);
         else if (x <= 0 || x > ConfigEdit.MaxPrice) v.Fail("value", Validator.OutOfRange);
+        else if (ConfigEdit.Decimals(x) > ConfigEdit.MaxDecimals) v.Fail("value", "too_precise");
         return v.Error;
     }
 

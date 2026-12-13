@@ -102,6 +102,7 @@ prices.no_config = No settings yet
 prices.no_config_text = The prices arrive with the first import.
 prices.to_import = Go to the import
 form.error.date_too_early = The date must be after the date of the newest price.
+form.error.too_precise = At most 6 decimal places.
 err.list_empty = The list has no price to remove.
 err.last_price = The only price per unit stays, every meter needs one.
 err.no_config = There are no settings yet. Please import first.

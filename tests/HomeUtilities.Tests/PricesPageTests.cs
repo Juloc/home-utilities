@@ -118,4 +118,19 @@ public class PricesPageTests
         var year = System.Text.RegularExpressions.Regex.Match(body, "<input[^>]*name=\"year\"[^>]*>").Value;
         Assert.Contains($"value=\"{DateTime.UtcNow.Year}\"", year);
     }
+
+    [Fact]
+    public async Task A_price_with_five_decimals_is_shown_in_full_and_seven_decimals_are_refused()
+    {
+        var (kit, token, store, adminId) = await StartWithConfigAsync();
+        await using var disposeKit = kit;
+        var added = await PriceSave.ApplyAsync(store, adminId, doc => ConfigEdit.AddPrice(doc, "strom", "unit", "2027-01-01", 0.31845m), default);
+        Assert.True(added.Ok);
+        var page = await (await kit.Client.SendAsync(kit.Get(PricesAddress, token))).Content.ReadAsStringAsync();
+        Assert.True(page.Contains("0,31845") || page.Contains("0.31845"), "the price is shown with all its decimals");
+
+        var refused = await kit.PostAsync(PricesAddress + "?do=add", token, [new("meter", "strom"), new("list", "unit"), new("from", "2028-01-01"), new("value", "0,1234567")], PricesAddress);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
+        Assert.Equal(3, Count(await store.ConfigAsync(), "strom", "unit"));
+    }
 }

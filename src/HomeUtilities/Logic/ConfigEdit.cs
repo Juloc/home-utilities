@@ -34,6 +34,12 @@ public static partial class ConfigEdit
 
     private static decimal Tidy(decimal v) => v / 1.0000000000000000000000000000m;
 
+    /// <summary>The most decimals a price or fee may have; more is refused at the field, so what is saved is what can be shown.</summary>
+    public const int MaxDecimals = 6;
+
+    /// <summary>How many decimals the value has without trailing zeros (0.31845 is 5, 0.360 is 2).</summary>
+    public static int Decimals(decimal v) => (decimal.GetBits(Tidy(v))[3] >> 16) & 0xFF;
+
     private static JsonArray? Prices(JsonNode doc, string meter, string list, bool create)
     {
         if (doc is not JsonObject root) return null;

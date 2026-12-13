@@ -102,6 +102,7 @@ prices.no_config = Noch keine Einstellungen
 prices.no_config_text = Die Preise kommen mit dem ersten Import.
 prices.to_import = Zum Import
 form.error.date_too_early = Das Datum muss nach dem des neuesten Preises liegen.
+form.error.too_precise = Höchstens 6 Nachkommastellen.
 err.list_empty = Die Liste hat keinen Preis zum Entfernen.
 err.last_price = Der einzige Preis je Einheit bleibt, jeder Zähler braucht einen.
 err.no_config = Es gibt noch keine Einstellungen. Bitte zuerst importieren.

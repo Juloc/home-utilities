@@ -117,4 +117,11 @@ public class ConfigEditTests
         ConfigEdit.SetFee(doc, 2031, 280m);
         Assert.Equal(before, doc.ToJsonString());
     }
+
+    [Theory]
+    [InlineData(0.31845, 5)]
+    [InlineData(0.360, 2)]
+    [InlineData(5, 0)]
+    [InlineData(0.1234567, 7)]
+    public void Decimals_counts_without_trailing_zeros(double v, int expected) => Assert.Equal(expected, ConfigEdit.Decimals((decimal)v));
 }
