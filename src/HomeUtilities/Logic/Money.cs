@@ -132,8 +132,8 @@ public static class Money
         var items = J.Items(J.Get(config, "solar", "items")).Select(i => new NamedAmount(J.Str(J.At(i, 0)) ?? "", N(J.At(i, 1)))).ToList();
         var id = J.Id(J.Get(config, "power", "solar"));
         if (items.Count == 0 || id is null) return null;
-        // "since" is a date in local time: local midnight
-        long since = J.Id(J.Get(config, "solar", "since")) is { } s ? JsTime.Parse(s + "T00:00:00") : 0;
+        // "since" is a date in local time: local midnight. Text that is no date is NaN in JavaScript: no row is before it (every row counts, and it is not "mixed").
+        long since = J.Id(J.Get(config, "solar", "since")) is { } s ? (JsTime.TryParse(s + "T00:00:00", out var sinceMs) ? sinceMs : long.MinValue) : 0;
         decimal Price(long ms) => (power.Prices.LastOrDefault(e => JsTime.Parse(e.From) <= ms) ?? power.Prices[0]).Value;
         var years = new SortedDictionary<int, (decimal Kwh, decimal Eur)>();
         long? first = null, measuredFrom = null;
@@ -157,7 +157,9 @@ public static class Money
         var left = JsTime.Euro(cost - saved);
         // A forecast needs a whole year: a summer alone would promise too much, a winter too little.
         decimal? perYear = measuredFrom is not null && measuredFrom <= now - 360 * JsTime.DayMs ? JsTime.Euro(last12 * Price(now)) : null;
-        long? done = left > 0 && perYear > 0 ? now + (long)(left / perYear.Value * 365 * JsTime.DayMs) : null;
+        // In decimal, so a tiny yield cannot overflow; a day after year 9999 cannot be shown, so there is none.
+        long? done = null;
+        if (left > 0 && perYear > 0 && now + left / perYear.Value * 365 * JsTime.DayMs is var at && at <= DateTimeOffset.MaxValue.ToUnixTimeMilliseconds()) done = (long)at;
         return new PaybackResult(cost, JsTime.Euro(saved), left, first, [.. years.Select(y => new SolarYear(y.Key, y.Value.Kwh, y.Value.Eur))], perYear, done, items, since > now - 365 * JsTime.DayMs);
     }
 

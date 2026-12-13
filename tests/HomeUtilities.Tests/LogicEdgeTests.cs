@@ -42,4 +42,43 @@ public class LogicEdgeTests
 
     [Fact]
     public void A_day_that_does_not_exist_stays_refused() => Assert.False(JsTime.TryParse("2026-02-30", out _));
+
+    // ---- C2, C9: payback
+    private static JsonObject Bought(string? since = null)
+    {
+        var c = new JsonObject { ["power"] = new JsonObject { ["solar"] = "sensor.solar" }, ["solar"] = JsonNode.Parse("""{ "items": [["Module", 120], ["Rabatt", -20]] }""") };
+        if (since is not null) c["solar"]!["since"] = since;
+        return c;
+    }
+
+    private static readonly Meter Elec = Power() with { Prices = [new("2024-01-01", 0.2m), new("2026-01-01", 0.4m)] };
+
+    [Fact]
+    public void A_since_that_is_no_date_counts_every_row_and_is_not_mixed()
+    {
+        var days = Rows(("sensor.solar", EveryDay("2025-01-01T00:00:00", "2026-12-31T00:00:00", 0.1m)));
+        var now = JsTime.Local(2026, 0, 1, 12);
+        var plain = Money.Payback(days, Bought(), Elec, now)!;
+        var odd = Money.Payback(days, Bought("2024-05-01T10:00"), Elec, now)!;
+        Assert.Equal((plain.Cost, plain.Saved, plain.Left, plain.First, plain.PerYear, plain.Done, plain.Mixed), (odd.Cost, odd.Saved, odd.Left, odd.First, odd.PerYear, odd.Done, odd.Mixed));
+        Assert.False(odd.Mixed);
+    }
+
+    [Fact]
+    public void Payback_after_year_9999_has_no_date_and_never_throws()
+    {
+        var now = JsTime.Local(2026, 0, 1, 12);
+        // 5000 euro to earn, 0.50 a year: 10000 years
+        var dear = new JsonObject { ["power"] = new JsonObject { ["solar"] = "sensor.solar" }, ["solar"] = JsonNode.Parse("""{ "items": [["Module", 5000]] }""") };
+        var days = Rows(("sensor.solar", EveryDay("2025-01-01T00:00:00", "2026-12-31T00:00:00", 0.1m)));
+        var cheap = Elec with { Prices = [new("2024-01-01", 0.0137m)] };   // 36.5 kWh in the last year: 0.50 euro
+        var slow = Money.Payback(days, dear, cheap, now)!;
+        Assert.Equal(0.5m, slow.PerYear);
+        Assert.Null(slow.Done);
+        var huge = new JsonObject { ["power"] = new JsonObject { ["solar"] = "sensor.solar" }, ["solar"] = JsonNode.Parse("""{ "items": [["Module", 3000000]] }""") };
+        var tiny = Elec with { Prices = [new("2024-01-01", 0.01m)] };
+        Money.Payback(days, huge, tiny, now);   // no throw
+        // the normal case is unchanged
+        Assert.Equal(2032, JsTime.LocalYear(Money.Payback(days, Bought(), Elec, now)!.Done!.Value));
+    }
 }
