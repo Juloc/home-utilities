@@ -53,6 +53,11 @@ internal static class GoldenFile
         return node;
     }
 
+    private static DateTimeOffset? Instant(JsonValue v) =>
+        v.TryGetValue<string>(out var s) && s.Length >= 20 && s[10] == 'T'
+        && DateTimeOffset.TryParse(s, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out var t)
+            ? t : null;
+
     private static void Compare(JsonNode? expected, JsonNode? actual, decimal tolerance, string path)
     {
         switch (expected)
@@ -75,6 +80,10 @@ internal static class GoldenFile
                 break;
             case JsonValue ev when ev.TryGetValue<decimal>(out var d):
                 Assert.True(actual is JsonValue av && av.TryGetValue<decimal>(out var x) && Math.Abs(d - x) <= tolerance, $"{path}: expected {d}, got {actual?.ToJsonString() ?? "nothing"}");
+                break;
+            case JsonValue ev when Instant(ev) is { } e:
+                // JavaScript writes "…00.000Z", C# "…Z": an ISO time is compared as an instant, not as text.
+                Assert.True(actual is JsonValue av2 && Instant(av2) == e, $"{path}: expected {ev.ToJsonString()}, got {actual?.ToJsonString() ?? "nothing"}");
                 break;
             case JsonValue ev:
                 Assert.True(actual is JsonValue && actual.ToJsonString() == ev.ToJsonString(), $"{path}: expected {ev.ToJsonString()}, got {actual?.ToJsonString() ?? "nothing"}");
