@@ -15,7 +15,7 @@ public sealed class RemovePage(ReadPrices read, RemoveNewestPrice remove) : Page
 {
     public const string Address = "/einstellungen/preise/entfernen";
 
-    private string _meter = "", _list = "", _what = "";
+    private string _meter = "", _list = "", _from = "", _what = "";
 
     public override async ValueTask Load(PageContext c)
     {
@@ -27,12 +27,13 @@ public sealed class RemovePage(ReadPrices read, RemoveNewestPrice remove) : Page
         var rows = _list switch { "unit" => m?.UnitPrices, "day" => m?.DayPrices, _ => null };
         if (m is null || rows is not { Count: > 0 }) { c.Fail(Error.NotFound()); return; }
         var newest = rows[^1];
+        _from = newest.From;
         _what = $"{m.Name}, {newest.From}: {newest.Value.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture)}";
     }
 
     public override async ValueTask<PageResult> Post(PageContext c, FormData form)
     {
-        var result = await c.Run(remove, new PriceList(form.Get("meter"), form.Get("list")));
+        var result = await c.Run(remove, new PriceList(form.Get("meter"), form.Get("list"), form.Get("from")));
         return result.Ok ? PageResult.Redirect(PricesPage.Address, "hint.saved") : PageResult.From(result.Error!);
     }
 
@@ -40,6 +41,6 @@ public sealed class RemovePage(ReadPrices read, RemoveNewestPrice remove) : Page
         page.Title("prices.remove_title").AddDialog(new Confirm("prices.remove_title", "prices.remove_question", "name", _what, "prices.remove", Address, PricesPage.Address)
         {
             IconName = Ic.Trash,
-            Fields = [("meter", _meter), ("list", _list)],
+            Fields = [("meter", _meter), ("list", _list), ("from", _from)],
         });
 }

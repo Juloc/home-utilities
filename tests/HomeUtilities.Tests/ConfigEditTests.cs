@@ -60,17 +60,26 @@ public class ConfigEditTests
     [Fact]
     public void The_newest_price_is_removed()
     {
-        var r = ConfigEdit.RemoveNewestPrice(Config(), "strom", "day");
+        var r = ConfigEdit.RemoveNewestPrice(Config(), "strom", "day", "2026-01-01");
         Assert.True(r.Ok);
         Assert.Equal(["2024-01-01"], Dates(r.Doc!, "strom", "day"));
         Assert.Empty(ConfigCheck.Validate(r.Doc));
     }
 
     [Fact]
-    public void Remove_on_an_empty_or_missing_list_is_refused() => Assert.Equal(ConfigEdit.Codes.Empty, ConfigEdit.RemoveNewestPrice(Config(), "keller", "day").Code);
+    public void A_remove_that_names_another_date_than_the_newest_changes_nothing()
+    {
+        var doc = Config();
+        var before = doc.ToJsonString();
+        Assert.Equal(ConfigEdit.Codes.PriceChanged, ConfigEdit.RemoveNewestPrice(doc, "strom", "unit", "2024-01-01").Code);
+        Assert.Equal(before, doc.ToJsonString());
+    }
 
     [Fact]
-    public void The_only_unit_price_stays() => Assert.Equal(ConfigEdit.Codes.LastPrice, ConfigEdit.RemoveNewestPrice(Config(), "keller", "unit").Code);
+    public void Remove_on_an_empty_or_missing_list_is_refused() => Assert.Equal(ConfigEdit.Codes.Empty, ConfigEdit.RemoveNewestPrice(Config(), "keller", "day", "2026-01-01").Code);
+
+    [Fact]
+    public void The_only_unit_price_stays() => Assert.Equal(ConfigEdit.Codes.LastPrice, ConfigEdit.RemoveNewestPrice(Config(), "keller", "unit", "2026-01-01").Code);
 
     [Fact]
     public void The_fee_of_a_known_year_is_set_and_the_rest_of_the_year_stays()
@@ -104,7 +113,7 @@ public class ConfigEditTests
         var doc = Config();
         var before = doc.ToJsonString();
         ConfigEdit.AddPrice(doc, "strom", "unit", "2027-01-01", 0.36m);
-        ConfigEdit.RemoveNewestPrice(doc, "strom", "unit");
+        ConfigEdit.RemoveNewestPrice(doc, "strom", "unit", "2026-01-01");
         ConfigEdit.SetFee(doc, 2031, 280m);
         Assert.Equal(before, doc.ToJsonString());
     }

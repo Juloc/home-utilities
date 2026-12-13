@@ -108,6 +108,7 @@ err.no_config = There are no settings yet. Please import first.
 err.config_invalid = The settings would no longer be valid. Nothing was saved.
 err.meter_unknown = There is no such meter.
 err.list_unknown = There is no such list.
+err.price_changed = The newest price is a different one by now. Please look at the prices again. Nothing was removed.
 err.photo.bad_answer = The AI gave no reading. Please type the value.
 err.ai_files_not_allowed = Images are not allowed for this app in the AI app
 err.ai_unsupported_input = The AI cannot read photos right now. Please type the value.

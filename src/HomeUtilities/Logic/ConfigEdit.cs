@@ -18,7 +18,7 @@ public static partial class ConfigEdit
     /// <summary>The codes an edit answers with. A code without a field has a text <c>err.&lt;code&gt;</c>; one that belongs to a field (date, date too early, value, year) is shown at that field (<c>form.error.*</c>, see PriceSave.Failure).</summary>
     public static class Codes
     {
-        public const string Meter = "meter_unknown", List = "list_unknown", Date = "date_invalid", DateTooEarly = "date_too_early", Value = "value_invalid", Empty = "list_empty", LastPrice = "last_price", Year = "year_invalid", NoConfig = "no_config";
+        public const string Meter = "meter_unknown", List = "list_unknown", Date = "date_invalid", DateTooEarly = "date_too_early", Value = "value_invalid", Empty = "list_empty", LastPrice = "last_price", PriceChanged = "price_changed", Year = "year_invalid", NoConfig = "no_config";
     }
 
     [GeneratedRegex(@"^[0-9]{4}-[0-9]{2}-[0-9]{2}\z")]
@@ -63,8 +63,11 @@ public static partial class ConfigEdit
         return new EditResult(copy, null);
     }
 
-    /// <summary>Removes the newest entry of the list. An empty list has none; the only entry of a unit list stays (a meter needs a price).</summary>
-    public static EditResult RemoveNewestPrice(JsonNode doc, string meter, string list)
+    /// <summary>
+    /// Removes the newest entry of the list, but only when its date is <paramref name="from"/>, the one the person was asked about: a resend or a second tab after the newest has changed gets <see cref="Codes.PriceChanged"/> and removes nothing.
+    /// An empty list has none; the only entry of a unit list stays (a meter needs a price).
+    /// </summary>
+    public static EditResult RemoveNewestPrice(JsonNode doc, string meter, string list, string from)
     {
         if (!KnownMeter(meter)) return Fail(Codes.Meter);
         if (list is not ("unit" or "day")) return Fail(Codes.List);
@@ -72,6 +75,7 @@ public static partial class ConfigEdit
         var items = Prices(copy, meter, list, create: false);
         if (items is null || items.Count == 0) return Fail(Codes.Empty);
         if (list == "unit" && items.Count == 1) return Fail(Codes.LastPrice);
+        if (J.Str(J.At(items[^1], 0)) != (from ?? "").Trim()) return Fail(Codes.PriceChanged);
         items.RemoveAt(items.Count - 1);
         return new EditResult(copy, null);
     }
