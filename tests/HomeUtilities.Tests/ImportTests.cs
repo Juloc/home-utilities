@@ -7,6 +7,7 @@ using HomeUtilities.Data.Import;
 using HomeUtilities.Logic;
 using HomeUtilities.Service;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace HomeUtilities.Tests;
@@ -104,7 +105,27 @@ public class ImportTests
 
     // ---- the page and the database
 
+
     private static async Task<Guid> PersonAsync(AppKit kit, string name, string role) => (await kit.AddPersonAsync(name, role)).Id;
+
+    /// <summary>Collects what the server logs as an error while a test runs, so a 500 says why in the failure message.</summary>
+    private sealed class Errors : ILoggerProvider
+    {
+        public List<string> Seen { get; } = [];
+        public ILogger CreateLogger(string categoryName) => new Sink(Seen);
+        public void Dispose() { }
+        private sealed class Sink(List<string> seen) : ILogger
+        {
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+            public bool IsEnabled(LogLevel logLevel) => logLevel >= LogLevel.Warning;
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            {
+                if (logLevel >= LogLevel.Warning) lock (seen) seen.Add(exception?.ToString() ?? formatter(state, null));
+            }
+        }
+        private static string Clip(string text) => text.Length <= 3000 ? text : text[..3000];
+        public override string ToString() { lock (Seen) return Clip(string.Join("\n---\n", Seen)); }
+    }
 
     private sealed record Who(Guid Id, string Token, string Form);
 
@@ -162,11 +183,13 @@ public class ImportTests
         await using var kit = await AppKit.StartAsync();
         var owner = await SignedInAsync(kit, "Owner", "admin");
 
+        var errors = new Errors();
+        kit.App.Services.GetRequiredService<ILoggerFactory>().AddProvider(errors);
         var first = await UploadAsync(kit, owner);
         var page = await kit.Client.SendAsync(kit.Get("/import?p=" + first, owner.Token));
-        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.True(page.StatusCode == HttpStatusCode.OK, page.StatusCode + " " + errors);
         var apply = await kit.Client.SendAsync(Post(kit, owner, Press(owner, first, "apply")));
-        Assert.Equal(HttpStatusCode.SeeOther, apply.StatusCode);
+        Assert.True(apply.StatusCode == HttpStatusCode.SeeOther, apply.StatusCode + " " + errors);
         Assert.Equal("/import", apply.Headers.Location!.OriginalString);
         var once = await SnapshotAsync(kit);
 
